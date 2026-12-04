@@ -324,6 +324,22 @@ export class ChannelDetector {
 
                                 const existingIdRole = objects[checkState.id]?.common?.role ?? '';
                                 const stateIdRole = objects[stateId]?.common?.role ?? '';
+
+                                // The same value in two units, e.g. a temperature in °C and in °F: the default unit wins.
+                                // Otherwise, the state that comes last would win.
+                                const defaultUnit = checkState.defaultUnit;
+                                if (defaultUnit && useThisMapping === undefined && stateIdRole === existingIdRole) {
+                                    const stateIdUnit = objects[stateId]?.common?.unit;
+                                    const existingIdUnit = objects[checkState.id]?.common?.unit;
+                                    if (stateIdUnit !== existingIdUnit) {
+                                        if (stateIdUnit === defaultUnit) {
+                                            useThisMapping = true;
+                                        } else if (existingIdUnit === defaultUnit) {
+                                            useThisMapping = false;
+                                        }
+                                    }
+                                }
+
                                 const defaultRole = checkState.defaultRole;
                                 if (defaultRole && useThisMapping === undefined) {
                                     // Check if the defaultRole is matching to any of the available states, then this wins
