@@ -1103,6 +1103,93 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must detect every sensor of the same kind in one channel`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // e.g. the add-on of a Shelly with three temperature sensors, each also reported in °F
+        const objects = {
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.humidity100': value('value.humidity', '%'),
+            'shelly.0.Ext.temperature100C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature100F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature101C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature101F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature102C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature102F': value('value.temperature', '°F'),
+        };
+
+        const controls = detect(objects, { id: 'shelly.0.Ext' });
+        const temperatures = controls.filter(control => control.type === Types.temperature);
+        const actual = temperatures.map(control => control.states.find(state => state.name === 'ACTUAL').id).sort();
+        expect(
+            JSON.stringify(actual) ===
+                JSON.stringify([
+                    'shelly.0.Ext.temperature100C',
+                    'shelly.0.Ext.temperature101C',
+                    'shelly.0.Ext.temperature102C',
+                ]),
+            `Expected the three sensors in °C, but found ${actual.join(', ')}`,
+        );
+        // the humidity belongs to one of them, the states in °F to none
+        const used = controls.flatMap(control => control.states.filter(state => state.id).map(state => state.id));
+        expect(
+            used.filter(id => id === 'shelly.0.Ext.humidity100').length === 1,
+            'The humidity must be used once',
+        );
+        expect(!used.some(id => id.endsWith('F')), 'A temperature in °F must not be offered');
+
+        done();
+    });
+
+    it(`${name} Must not mix the values of several phases into further controls`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        const objects = {
+            'shelly.0.EM0': { common: { name: '3-phase meter' }, type: 'channel' },
+            'shelly.0.EM0.ActivePowerA': value('value.power.active', 'W'),
+            'shelly.0.EM0.ActivePowerB': value('value.power.active', 'W'),
+            'shelly.0.EM0.CurrentA': value('value.current', 'A'),
+            'shelly.0.EM0.CurrentB': value('value.current', 'A'),
+            'shelly.0.EM0.VoltageA': value('value.voltage', 'V'),
+            'shelly.0.EM0.VoltageB': value('value.voltage', 'V'),
+        };
+
+        // a second control would take the power of one phase with the voltage of another
+        const controls = detect(objects, { id: 'shelly.0.EM0' }).filter(control => control.type !== Types.info);
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        expect(controls[0].type === Types.electricity, `Expected electricity but found ${controls[0].type}`);
+
+        done();
+    });
+
+    it(`${name} Must not make further blinds of read-only positions`, done => {
+        const position = (role, write) => ({
+            common: { name: role, type: 'number', role, unit: '%', min: 0, max: 100, read: true, write },
+            type: 'state',
+        });
+        // the favorite positions are settings, read-only, but with the role of the set position
+        const objects = {
+            'shelly.0.Cover0': { common: { name: 'Cover' }, type: 'channel' },
+            'shelly.0.Cover0.FavoritePos1': position('level.blind', false),
+            'shelly.0.Cover0.FavoritePos2': position('level.blind', false),
+            'shelly.0.Cover0.Position': position('value.blind', true),
+            'shelly.0.Cover0.TargetPosition': position('level.blind', true),
+        };
+
+        const blinds = detect(objects, { id: 'shelly.0.Cover0' }).filter(control => control.type === Types.blind);
+        expect(blinds.length === 1, `Expected a single blind but found ${blinds.length}`);
+        validate(blinds[0], Types.blind, {
+            SET: 'shelly.0.Cover0.TargetPosition',
+            ACTUAL: 'shelly.0.Cover0.Position',
+        });
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
