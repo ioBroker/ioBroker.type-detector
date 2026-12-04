@@ -1051,6 +1051,58 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must accept value.power.active as electric power`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        const objects = {
+            'shelly.0.EM': { common: { name: 'Energy meter' }, type: 'channel' },
+            'shelly.0.EM.ActivePower': value('value.power.active', 'W'),
+            'shelly.0.EM.ApparentPower': value('value.power.apparent', 'VA'),
+            'shelly.0.EM.Current': value('value.current', 'A'),
+            'shelly.0.EM.Voltage': value('value.voltage', 'V'),
+        };
+
+        validate(detect(objects, { id: 'shelly.0.EM' })[0], Types.electricity, {
+            ELECTRIC_POWER: 'shelly.0.EM.ActivePower',
+            CURRENT: 'shelly.0.EM.Current',
+            VOLTAGE: 'shelly.0.EM.Voltage',
+        });
+
+        done();
+    });
+
+    it(`${name} Must take the temperature in the default unit if it is reported in °C and °F`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // °F once after and once before °C in the sorted IDs, as the state that comes last won before
+        const objects = {
+            'shelly.0.Relay0': { common: { name: 'Relay' }, type: 'channel' },
+            'shelly.0.Relay0.temperatureC': value('value.temperature', '°C'),
+            'shelly.0.Relay0.temperatureF': value('value.temperature', '°F'),
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.Fahrenheit': value('value.temperature', '°F'),
+            'shelly.0.Ext.celsius': value('value.temperature', '°C'),
+        };
+
+        for (const [channel, celsius] of [
+            ['shelly.0.Relay0', 'shelly.0.Relay0.temperatureC'],
+            ['shelly.0.Ext', 'shelly.0.Ext.celsius'],
+        ]) {
+            const controls = detect(objects, { id: channel });
+            validate(controls[0], Types.temperature, { ACTUAL: celsius });
+            expect(
+                !controls.some(control => control.type === Types.temperature && control !== controls[0]),
+                'The temperature in °F must not become a second device',
+            );
+        }
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
