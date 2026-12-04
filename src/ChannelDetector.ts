@@ -300,6 +300,8 @@ export class ChannelDetector {
                 let mapped = false;
                 // the decision between this state and the mapped one was made by the unit: the same value twice
                 let decidedByUnit = false;
+                // the slot this state lost to a better candidate
+                let lostSlot: DetectorState | undefined;
 
                 // map the detected ID to the relevant state in result - if allowed
                 if (!result.states.find(({ id }) => id === stateId)) {
@@ -384,6 +386,7 @@ export class ChannelDetector {
 
                                 // We ignore the found mapping, because it's better than the current one
                                 if (!useThisMapping) {
+                                    lostSlot = checkState;
                                     break;
                                 }
                             }
@@ -399,10 +402,12 @@ export class ChannelDetector {
                                         usedInCurrentDevice.splice(u, 1);
                                     }
                                 }
-                                (decidedByUnit
-                                    ? context.duplicatesInCurrentDevice
-                                    : context.rejectedInCurrentDevice
-                                ).push(displacedId);
+                                if (decidedByUnit) {
+                                    context.duplicatesInCurrentDevice.push(displacedId);
+                                } else {
+                                    context.rejectedInCurrentDevice.push(displacedId);
+                                    context.lostSlots.set(displacedId, checkState);
+                                }
                             }
                             break;
                         }
@@ -415,9 +420,14 @@ export class ChannelDetector {
                     // Only when another candidate took the slot. Without `found` the slot is unfillable for this
                     // state definition (a second definition of the same name), and the state stays free as before.
                     if (found && !state.indicator) {
-                        (decidedByUnit ? context.duplicatesInCurrentDevice : context.rejectedInCurrentDevice).push(
-                            stateId,
-                        );
+                        if (decidedByUnit) {
+                            context.duplicatesInCurrentDevice.push(stateId);
+                        } else {
+                            context.rejectedInCurrentDevice.push(stateId);
+                            if (lostSlot) {
+                                context.lostSlots.set(stateId, lostSlot);
+                            }
+                        }
                     }
                 } else {
                     found = true;
@@ -686,6 +696,29 @@ export class ChannelDetector {
         return `${common?.role ?? ''}|${common?.unit ?? ''}|${!!common?.write}`;
     }
 
+    /**
+     * The states that lost a slot of the matched pattern and belong to its device, so that they do not become devices
+     * of their own: a state with a generic role (e.g. a boolean with role "state" next to a "sensor.window") and the
+     * same value once more (the role of the state in the slot). A state with a specific role of its own is another
+     * value of the channel, e.g. "value.power" that lost the slot ACTUAL of a percentage to a "value" in %, and stays
+     * available to the other device types.
+     */
+    private static losersOfDevice(context: MatchedDetectorContext): string[] {
+        return context.rejectedInCurrentDevice.filter(id => {
+            const role = context.objects[id]?.common?.role ?? '';
+            const winnerId = context.lostSlots.get(id)?.id;
+            if (!winnerId || ChannelDetector.isGenericRole(role)) {
+                return true;
+            }
+            return role === (context.objects[winnerId]?.common?.role ?? '');
+        });
+    }
+
+    /** A role that tells nothing about the value: empty, of one level only (e.g. "value") or below "state" */
+    private static isGenericRole(role: string): boolean {
+        return !role.includes('.') || role.startsWith('state.');
+    }
+
     /** Ends trying the last matched pattern again: the states that lost one of its slots belong to its devices */
     private static endRepetition(options: DetectOptions, usedIds: string[]): void {
         options._pendingIds?.forEach(id => !usedIds.includes(id) && usedIds.push(id));
@@ -742,6 +775,7 @@ export class ChannelDetector {
             pattern: 'unknown',
             usedInCurrentDevice: [],
             rejectedInCurrentDevice: [],
+            lostSlots: new Map(),
             duplicatesInCurrentDevice: [],
             state: {} as InternalDetectorState,
             ignoreEnums: !!options.ignoreEnums,
@@ -768,6 +802,7 @@ export class ChannelDetector {
             context.pattern = pattern;
             context.usedInCurrentDevice = [];
             context.rejectedInCurrentDevice = [];
+            context.lostSlots = new Map();
             context.duplicatesInCurrentDevice = [];
 
             const untestedPerGroup = new Map<string, number>();
@@ -825,7 +860,7 @@ export class ChannelDetector {
                 // A channel can hold further values of the same kind, e.g. the temperatures of several sensors, so
                 // the pattern is tried once more. The states that lost a slot stay available to it until then.
                 const pending = (options._pendingIds || []).filter(id => !usedIds.includes(id));
-                context.rejectedInCurrentDevice.forEach(
+                ChannelDetector.losersOfDevice(context).forEach(
                     id => !usedIds.includes(id) && !pending.includes(id) && pending.push(id),
                 );
                 options._pendingIds = pending;
@@ -838,7 +873,7 @@ export class ChannelDetector {
                 }
                 options._checkedPatterns.splice(options._checkedPatterns.indexOf(pattern), 1);
             } else {
-                context.rejectedInCurrentDevice.forEach(id => !usedIds.includes(id) && usedIds.push(id));
+                ChannelDetector.losersOfDevice(context).forEach(id => !usedIds.includes(id) && usedIds.push(id));
             }
 
             let deviceStates: string[];
