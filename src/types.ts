@@ -324,6 +324,15 @@ export interface DetectOptions {
 
     /** For optimization, internal list of patterns order to process */
     _patternList?: PatternName[];
+
+    /** Internal: the pattern that matched last and is tried once more in the same channel for a further value */
+    _repeatPattern?: PatternName;
+
+    /** Internal: states that lost a slot of `_repeatPattern`, available to its next match and used IDs after it */
+    _pendingIds?: string[];
+
+    /** Internal: role, unit and writability of every value of the first match of `_repeatPattern`, by slot name */
+    _repeatValues?: Record<string, string>;
 }
 
 export interface DetectorContext {
@@ -334,6 +343,9 @@ export interface DetectorContext {
 
     /** States that matched a pattern state but lost its slot to a better candidate */
     rejectedInCurrentDevice: string[];
+
+    /** States that lost a slot to the same value in the default unit, e.g. °F to °C */
+    duplicatesInCurrentDevice: string[];
     ignoreIndicators: string[];
     result?: PatternControl;
     pattern: PatternName;
