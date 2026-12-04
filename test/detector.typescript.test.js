@@ -1190,6 +1190,49 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must keep the values with a role of their own that lost a slot available`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // e.g. the light channel of a Shelly dimmer: the percentage takes the progress of the calibration as ACTUAL,
+        // its role regex matches the power and the temperature as well
+        const objects = {
+            'shelly.0.Light0': { common: { name: 'Light' }, type: 'channel' },
+            'shelly.0.Light0.Brightness': {
+                common: {
+                    name: 'Brightness',
+                    type: 'number',
+                    role: 'level.brightness',
+                    unit: '%',
+                    read: true,
+                    write: true,
+                },
+                type: 'state',
+            },
+            'shelly.0.Light0.CalibrationProgress': value('value', '%'),
+            'shelly.0.Light0.Power': value('value.power', 'W'),
+            'shelly.0.Light0.Temperature': value('value.temperature', '°C'),
+        };
+
+        const controls = detect(objects, { id: 'shelly.0.Light0' }).filter(control => control.type !== Types.info);
+        const percentage = controls.find(control => control.type === Types.percentage);
+        expect(!!percentage, `Expected a percentage but found ${controls.map(control => control.type).join(', ')}`);
+        validate(percentage, Types.percentage, {
+            SET: 'shelly.0.Light0.Brightness',
+            ACTUAL: 'shelly.0.Light0.CalibrationProgress',
+        });
+        const temperature = controls.find(control => control.type === Types.temperature);
+        expect(!!temperature, `Expected a temperature but found ${controls.map(control => control.type).join(', ')}`);
+        validate(temperature, Types.temperature, { ACTUAL: 'shelly.0.Light0.Temperature' });
+        expect(
+            controls.some(control => control.states.some(state => state.id === 'shelly.0.Light0.Power')),
+            'The power must be offered by a control',
+        );
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },

@@ -344,6 +344,9 @@ export interface DetectorContext {
     /** States that matched a pattern state but lost its slot to a better candidate */
     rejectedInCurrentDevice: string[];
 
+    /** The slot each state in `rejectedInCurrentDevice` lost */
+    lostSlots: Map<string, DetectorState>;
+
     /** States that lost a slot to the same value in the default unit, e.g. °F to °C */
     duplicatesInCurrentDevice: string[];
     ignoreIndicators: string[];
