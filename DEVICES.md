@@ -286,20 +286,48 @@ Button with feedback. It is known if the button pressed or not.
 
 IP/Web Camera.
 
-| R | Name             | Role                           | Unit | Type    | Wr | Ind | Multi | Regex                                                      |
-|---|------------------|--------------------------------|------|---------|----|-----|-------|------------------------------------------------------------|
-| * | URL              | link.camera                    |      | string  |    |     |       | `/^link\.camera(\.\w+)?$/`                                 |
-|   | AUTOFOCUS        | switch.camera.autofocus        |      | boolean | W  |     |       | `/^switch(\.camera)?\.autofocus$/`                         |
-|   | AUTOWHITEBALANCE | switch.camera.autowhitebalance |      | boolean | W  |     |       | `/^switch(\.camera)?\.autowhitebalance$/`                  |
-|   | BRIGHTNESS       | switch.camera.brightness       |      | boolean | W  |     |       | `/^switch(\.camera)?\.brightness$/`                        |
-|   | NIGHTMODE        | switch.camera.nightmode        |      | boolean | W  |     |       | `/^switch(\.camera)?\.nightmode$/`                         |
-|   | PTZ              | level.camera.position          |      | number  | W  |     |       | `/^level(\.camera)?\.position$｜^level(\.camera)?(\.ptz)$/` |
-|   | UNREACH          | indicator.maintenance.unreach  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`                   |
-|   | LOWBAT           | indicator.maintenance.lowbat   |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/`          |
-|   | MAINTAIN         | indicator.maintenance          |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                               |
-|   | ERROR            | indicator.error                |      |         |    | X   |       | `/^indicator\.error$/`                                     |
-|   | BATTERY          | value.battery                  | %    | number  | -  |     |       | `/^value\.battery$/`                                       |
-|   | RSSI             | value.rssi                     | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                          |
+| R | Name                     | Role                                  | Unit | Type    | Wr | Ind | Multi | Regex                                                      |
+|---|--------------------------|---------------------------------------|------|---------|----|-----|-------|------------------------------------------------------------|
+| * | URL                      | link.camera                           |      | string  |    |     |       | `/^link\.camera(\.\w+)?$/`                                 |
+|   | AUTOFOCUS                | switch.camera.autofocus               |      | boolean | W  |     |       | `/^switch(\.camera)?\.autofocus$/`                         |
+|   | AUTOWHITEBALANCE         | switch.camera.autowhitebalance        |      | boolean | W  |     |       | `/^switch(\.camera)?\.autowhitebalance$/`                  |
+|   | BRIGHTNESS               | switch.camera.brightness              |      | boolean | W  |     |       | `/^switch(\.camera)?\.brightness$/`                        |
+|   | NIGHTMODE                | switch.camera.nightmode               |      | boolean | W  |     |       | `/^switch(\.camera)?\.nightmode$/`                         |
+|   | PTZ                      | level.camera.position                 |      | number  | W  |     |       | `/^level(\.camera)?\.position$｜^level(\.camera)?(\.ptz)$/` |
+|   | PRIVACY                  | switch.camera.privacy                 |      | boolean | W  |     |       | `/^switch\.camera\.privacy$/`                              |
+|   | PRIVACY_RECORDING        | switch.camera.privacy.recording       |      | boolean | W  |     |       | `/^switch\.camera\.privacy\.recording$/`                   |
+|   | PRIVACY_HARD             | indicator.camera.privacy              |      | boolean | -  | X   |       | `/^indicator\.camera\.privacy$/`                           |
+|   | NIGHTVISION              | level.camera.nightvision              |      | number  | W  |     |       | `/^level\.camera\.nightvision$/`                           |
+|   | NIGHTVISION_ILLUMINATION | level.camera.nightvision.illumination |      | number  | W  |     |       | `/^level\.camera\.nightvision\.illumination$/`             |
+|   | HDR                      | switch.camera.hdr                     |      | boolean | W  |     |       | `/^switch\.camera\.hdr$/`                                  |
+|   | ROTATION                 | level.camera.rotation                 | °    | number  | W  |     |       | `/^level\.camera\.rotation$/`                              |
+|   | FLIP_HORIZONTAL          | switch.camera.flip.horizontal         |      | boolean | W  |     |       | `/^switch\.camera\.flip\.horizontal$/`                     |
+|   | FLIP_VERTICAL            | switch.camera.flip.vertical           |      | boolean | W  |     |       | `/^switch\.camera\.flip\.vertical$/`                       |
+|   | FRAMERATE                | value.camera.framerate                | fps  | number  | -  |     |       | `/^value\.camera\.framerate$/`                             |
+|   | SPEAKER_MUTE             | switch.camera.speaker.mute            |      | boolean | W  |     |       | `/^switch\.camera\.speaker\.mute$/`                        |
+|   | SPEAKER_VOLUME           | level.camera.speaker.volume           |      | number  | W  |     |       | `/^level\.camera\.speaker\.volume$/`                       |
+|   | MICROPHONE_MUTE          | switch.camera.microphone.mute         |      | boolean | W  |     |       | `/^switch\.camera\.microphone\.mute$/`                     |
+|   | MICROPHONE_VOLUME        | level.camera.microphone.volume        |      | number  | W  |     |       | `/^level\.camera\.microphone\.volume$/`                    |
+|   | MICROPHONE_AGC           | switch.camera.microphone.agc          |      | boolean | W  |     |       | `/^switch\.camera\.microphone\.agc$/`                      |
+|   | LED                      | switch.camera.led                     |      | boolean | W  |     |       | `/^switch\.camera\.led$/`                                  |
+|   | LED_BRIGHTNESS           | level.camera.led.brightness           |      | number  | W  |     |       | `/^level\.camera\.led\.brightness$/`                       |
+|   | RECORDING_VIDEO          | switch.camera.recording.video         |      | boolean | W  |     |       | `/^switch\.camera\.recording\.video$/`                     |
+|   | RECORDING_SNAPSHOT       | switch.camera.recording.snapshot      |      | boolean | W  |     |       | `/^switch\.camera\.recording\.snapshot$/`                  |
+|   | PAN                      | level.camera.pan                      | °    | number  | W  |     |       | `/^level\.camera\.pan$/`                                   |
+|   | TILT                     | level.camera.tilt                     | °    | number  | W  |     |       | `/^level\.camera\.tilt$/`                                  |
+|   | ZOOM                     | level.camera.zoom                     |      | number  | W  |     |       | `/^level\.camera\.zoom$/`                                  |
+|   | PRESET                   | level.camera.preset                   |      | number  | W  |     |       | `/^level\.camera\.preset$/`                                |
+|   | WORKING                  | indicator.working                     |      |         |    | X   |       | `/^indicator\.working$/`                                   |
+|   | MOTION                   | sensor.motion                         |      | boolean | -  | X   |       | `/^sensor\.motion$/`                                       |
+|   | ZONE                     | sensor.motion.zone                    |      | boolean | -  |     | x     | `/^sensor\.motion\.zone$/`                                 |
+|   | DOORBELL                 | button.press.doorbell                 |      | boolean | -  |     |       | `/^button\.press\.doorbell$/`                              |
+|   | SNAPSHOT                 | button.camera.snapshot                |      | boolean | W  |     |       | `/^button\.camera\.snapshot$/`                             |
+|   | UNREACH                  | indicator.maintenance.unreach         |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`                   |
+|   | LOWBAT                   | indicator.maintenance.lowbat          |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/`          |
+|   | MAINTAIN                 | indicator.maintenance                 |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                               |
+|   | ERROR                    | indicator.error                       |      |         |    | X   |       | `/^indicator\.error$/`                                     |
+|   | BATTERY                  | value.battery                         | %    | number  | -  |     |       | `/^value\.battery$/`                                       |
+|   | RSSI                     | value.rssi                            | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                          |
 
 
 ### Chart [chart]
