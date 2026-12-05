@@ -107,6 +107,9 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+-   (@GermanBluefox) Added optional states of Matter cameras to the device type `camera`: privacy, night vision, image, speaker and microphone, status light, local recording, pan/tilt/zoom with presets, motion of the camera and of its zones, the doorbell button and the snapshot button. The camera now keeps these states, instead of also being detected as a volume, a slider, a light or a motion sensor
+
 ### 6.2.0 (2026-10-23)
 -   (@GermanBluefox) Added device type `tv`, see [Fixed values of the device type `tv`](#fixed-values-of-the-device-type-tv) and [DEVICES.md](DEVICES.md)
 
