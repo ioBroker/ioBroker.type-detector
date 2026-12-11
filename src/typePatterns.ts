@@ -2369,6 +2369,39 @@ export const patterns: { [key: string]: InternalPatternControl } = {
         ],
         type: Types.vacuumCleaner,
     },
+    // After the devices with predefined `level.mode.*` roles, so they keep their own types
+    modeSelect: {
+        states: [
+            {
+                // The device defines the list of modes, so no `min`/`max` and no default states
+                role: /^level\.mode\.custom$/,
+                indicator: false,
+                write: true,
+                type: StateType.Number,
+                statesDefined: true,
+                name: 'SET',
+                required: true,
+                defaultRole: 'level.mode.custom',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            // optional
+            {
+                role: /^value\.mode\.custom$/,
+                indicator: false,
+                write: false,
+                type: StateType.Number,
+                statesDefined: true,
+                name: 'ACTUAL',
+                required: false,
+                defaultRole: 'value.mode.custom',
+            },
+            SharedPatterns.unreach,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.rssi,
+        ],
+        type: Types.modeSelect,
+    },
     blinds: {
         states: [
             {

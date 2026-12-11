@@ -2457,6 +2457,112 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    const louverObjects = (withActual, withStates = true) => {
+        const states = withStates
+            ? {
+                  1: 'Position 1 (up)',
+                  2: 'Position 2',
+                  3: 'Position 3',
+                  4: 'Position 4',
+                  5: 'Position 5',
+                  6: 'Position 6 (down)',
+              }
+            : undefined;
+        const objects = {
+            'matter.0.Louver': { common: { name: 'Louver position' }, type: 'channel' },
+            'matter.0.Louver.mode': {
+                common: { name: 'Mode', type: 'number', role: 'level.mode.custom', states, read: true, write: true },
+                type: 'state',
+            },
+        };
+        if (withActual) {
+            objects['matter.0.Louver.currentMode'] = {
+                common: {
+                    name: 'Current mode',
+                    type: 'number',
+                    role: 'value.mode.custom',
+                    states,
+                    read: true,
+                    write: false,
+                },
+                type: 'state',
+            };
+        }
+        return objects;
+    };
+
+    it(`${name} Must detect a mode select with the current mode`, done => {
+        const controls = detect(louverObjects(true), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+            ACTUAL: 'matter.0.Louver.currentMode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect a mode select with only the requested mode`, done => {
+        const controls = detect(louverObjects(false), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must not detect a mode select without the list of modes`, done => {
+        const controls = detect(louverObjects(true, false), { id: 'matter.0.Louver' });
+
+        expect(
+            !(controls || []).some(({ type }) => type === Types.modeSelect),
+            'A mode without common.states must not be a mode select',
+        );
+
+        done();
+    });
+
+    it(`${name} Must keep the predefined modes of a fan and an air conditioner out of the mode select`, done => {
+        const writableNumber = (name, role, states) => ({
+            common: { name, type: 'number', role, states, read: true, write: true },
+            type: 'state',
+        });
+        const objects = {
+            'matter.0.Fan2': { common: { name: 'Fan' }, type: 'channel' },
+            'matter.0.Fan2.fanMode': writableNumber('Fan mode', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.Fan2.rock': writableNumber('Rocking', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+            'matter.0.AC3': { common: { name: 'AC' }, type: 'channel' },
+            'matter.0.AC3.SET': {
+                common: { name: 'SET', role: 'level.temperature', type: 'number', unit: '°C', read: true, write: true },
+                type: 'state',
+            },
+            'matter.0.AC3.MODE': writableNumber('MODE', 'level.mode.airconditioner', { 0: 'AUTO', 3: 'COOL' }),
+            'matter.0.AC3.SPEED': writableNumber('SPEED', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.AC3.SWING': writableNumber('SWING', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+        };
+
+        const fan = detect(objects, { id: 'matter.0.Fan2' });
+        expect(fan.length === 1, `Expected a single control but found ${fan.length}`);
+        validate(fan[0], Types.fan, {
+            SPEED: 'matter.0.Fan2.fanMode',
+            SWING: 'matter.0.Fan2.rock',
+        });
+
+        const ac = detect(objects, { id: 'matter.0.AC3' });
+        expect(ac.length === 1, `Expected a single control but found ${ac.length}`);
+        validate(ac[0], Types.airCondition, {
+            SET: 'matter.0.AC3.SET',
+            MODE: 'matter.0.AC3.MODE',
+            SPEED: 'matter.0.AC3.SPEED',
+            SWING: 'matter.0.AC3.SWING',
+        });
+
+        done();
+    });
+
     it('Must detect vacuum mihome from states', done => {
         const controls = detect('./mihome-vacuum.0.json', {
             id: 'mihome-vacuum.0',

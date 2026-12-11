@@ -70,6 +70,7 @@ In [brackets] is given the class name of a device.
 * [GPS Location in single state [locationOne]](#gps-location-in-single-state-locationone)
 * [Lock [lock]](#lock-lock)
 * [Media player [mediaPlayer]](#media-player-mediaplayer)
+* [Mode select [modeSelect]](#mode-select-modeselect)
 * [Motion sensor [motion]](#motion-sensor-motion)
 * [Percentage slider [percentage]](#percentage-slider-percentage)
 * [Pressure sensor [pressure]](#pressure-sensor-pressure)
@@ -801,6 +802,20 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | ERROR         | indicator.error               |      |                |    |     |     | X   |       | `/^indicator\.error$/`                            |
 |   | BATTERY       | value.battery                 | %    | number         | -  |     |     |     |       | `/^value\.battery$/`                              |
 |   | RSSI          | value.rssi                    | dBm  | number         | -  |     |     |     |       | `/^value\.rssi$/`                                 |
+
+
+### Mode select [modeSelect]
+
+Selection of one mode from a list defined by the device. The valid modes come only from `common.states` (the numbers could have gaps, so no `min`/`max`). Consumers must read the list from the object.
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                    |
+|---|----------|-------------------------------|------|---------|----|-----|-------|------------------------------------------|
+| * | SET      | level.mode.custom             |      | number  | W  |     |       | `/^level\.mode\.custom$/`                |
+|   | ACTUAL   | value.mode.custom             |      | number  | -  |     |       | `/^value\.mode\.custom$/`                |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`             |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                   |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                        |
 
 
 ### Motion sensor [motion]
