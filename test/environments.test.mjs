@@ -22,6 +22,7 @@ const DEVICES = [
     { file: 'light.json', id: 'alias.0.Schlafzimmer.Licht.SET', type: 'light' },
     { file: 'huergb.json', id: 'hue.0.Büro', type: 'rgb' },
     { file: 'lock.json', id: 'hm-rpc.0.LEQ090XYZ.1', type: 'lock' },
+    { file: 'hmip-dld.json', id: 'hm-rpc.1.002A0000000000.1', type: 'lockEnum' },
     { file: 'zigbee.0.AAAAAAA.json', id: 'zigbee.0.AAAAAAA', type: 'rgb' },
 ];
 const INPUT = JSON.stringify(

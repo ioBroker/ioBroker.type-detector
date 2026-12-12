@@ -69,6 +69,7 @@ In [brackets] is given the class name of a device.
 * [GPS Location (longitude, latitude) [location]](#gps-location--longitude--latitude--location)
 * [GPS Location in single state [locationOne]](#gps-location-in-single-state-locationone)
 * [Lock [lock]](#lock-lock)
+* [Lock (enum) [lockEnum]](#lock--enum--lockenum)
 * [Media player [mediaPlayer]](#media-player-mediaplayer)
 * [Motion sensor [motion]](#motion-sensor-motion)
 * [Percentage slider [percentage]](#percentage-slider-percentage)
@@ -763,6 +764,24 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | ERROR          | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
 |   | BATTERY        | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
 |   | RSSI           | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
+
+
+### Lock (enum) [lockEnum]
+
+Lock with numeric target and state whose `common.states` name the values: `SET` has LOCKED and UNLOCKED (OPEN optional), `ACTUAL` reads LOCKED / UNLOCKED. E.g. HomematicIP HmIP-DLD.
+
+| R | Name      | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
+|---|-----------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
+| * | SET       | level.lock                    |      | number  | W  |     |       |                                                   |
+|   | ACTUAL    | value.lock                    |      | number  | -  |     |       |                                                   |
+|   | DIRECTION | value.direction               |      | number  | -  |     |       |                                                   |
+|   | WORKING   | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
+|   | UNREACH   | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
+|   | LOWBAT    | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
+|   | MAINTAIN  | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
+|   | ERROR     | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
+|   | BATTERY   | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
+|   | RSSI      | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
 
 
 ### Media player [mediaPlayer]
