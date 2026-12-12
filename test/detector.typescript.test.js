@@ -2785,6 +2785,61 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must detect HomematicIP door lock (HmIP-DLD) as lockEnum`, done => {
+        const controls = detect('./hmip-dld.json', {
+            id: 'hm-rpc.1.002A0000000000.1',
+            ignoreEnums: true,
+        });
+
+        validate(controls[0], Types.lockEnum, {
+            SET: 'hm-rpc.1.002A0000000000.1.LOCK_TARGET_LEVEL',
+            ACTUAL: 'hm-rpc.1.002A0000000000.1.LOCK_STATE',
+            DIRECTION: 'hm-rpc.1.002A0000000000.1.ACTIVITY_STATE',
+            UNREACH: 'hm-rpc.1.002A0000000000.0.UNREACH',
+            LOWBAT: 'hm-rpc.1.002A0000000000.0.LOW_BAT',
+        });
+        // the access channels (ACCESS_AUTHORIZATION: DISABLE/ENABLE) are no locks
+        const access = detect('./hmip-dld.json', { id: 'hm-rpc.1.002A0000000000.2', ignoreEnums: true });
+        expect(!access?.some(c => c.type === Types.lockEnum), 'Access channel must not be a lockEnum');
+
+        done();
+    });
+
+    it(`${name} Must detect lockEnum by the labels of common.states only`, done => {
+        const make = (targetStates, targetType = 'number') => ({
+            'test.0.Lock': { common: { name: 'Lock' }, type: 'channel' },
+            'test.0.Lock.target': {
+                common: { name: 'Target', type: targetType, read: false, write: true, role: '', states: targetStates },
+                type: 'state',
+            },
+            'test.0.Lock.state': {
+                common: {
+                    name: 'State',
+                    type: 'number',
+                    read: true,
+                    write: false,
+                    role: '',
+                    states: '1:Locked;2:Unlocked',
+                },
+                type: 'state',
+            },
+        });
+        // object form, labels in any case; string form "1:Locked;2:Unlocked"
+        let controls = detect(make({ 0: 'locked', 1: 'unlocked' }), { id: 'test.0.Lock', ignoreEnums: true });
+        validate(controls[0], Types.lockEnum, { SET: 'test.0.Lock.target', ACTUAL: 'test.0.Lock.state' });
+        // no UNLOCKED label: not a lock
+        controls = detect(make({ 0: 'NOP', 1: 'ON', 2: 'OFF' }), { id: 'test.0.Lock', ignoreEnums: true });
+        expect(
+            !controls?.some(c => c.type === Types.lockEnum),
+            'States without LOCKED/UNLOCKED must not be a lockEnum',
+        );
+        // the boolean lock stays `lock`
+        controls = detect('./lock.json', { id: 'hm-rpc.0.LEQ090XYZ.1' });
+        expect(controls[0].type === Types.lock, 'Boolean lock must stay lock');
+
+        done();
+    });
+
     it(`${name} Must detect boolean and enum direction as separate states`, done => {
         const objects = {
             'test.0.Blind': {

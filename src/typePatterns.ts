@@ -2886,6 +2886,56 @@ export const patterns: { [key: string]: InternalPatternControl } = {
         ],
         type: Types.lock,
     },
+    lockEnum: {
+        // A lock whose state and target are numbers with labelled values (e.g. HomematicIP HmIP-DLD:
+        // LOCK_TARGET_LEVEL 0 = LOCKED, 1 = UNLOCKED, 2 = OPEN; LOCK_STATE 1 = LOCKED, 2 = UNLOCKED).
+        // Its own type, because `lock` writes true/false to SET. Detected by the labels of
+        // `common.states`, as such adapters set no role; the consumer maps the values by these labels.
+        states: [
+            {
+                indicator: false,
+                type: StateType.Number,
+                write: true,
+                statesLabels: ['LOCKED', 'UNLOCKED'],
+                name: 'SET',
+                required: true,
+                defaultRole: 'level.lock',
+                defaultStates: { 0: 'LOCKED', 1: 'UNLOCKED', 2: 'OPEN' },
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            // optional
+            {
+                indicator: false,
+                type: StateType.Number,
+                write: false,
+                statesLabels: ['LOCKED', 'UNLOCKED'],
+                name: 'ACTUAL',
+                required: false,
+                defaultRole: 'value.lock',
+                defaultStates: { 0: 'UNKNOWN', 1: 'LOCKED', 2: 'UNLOCKED' },
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            {
+                // moving: e.g. ACTIVITY_STATE 1 = UP, 2 = DOWN, 3 = STABLE
+                indicator: false,
+                type: StateType.Number,
+                write: false,
+                statesLabels: ['UP', 'DOWN'],
+                name: 'DIRECTION',
+                required: false,
+                defaultRole: 'value.direction',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            SharedPatterns.working,
+            SharedPatterns.unreach,
+            SharedPatterns.lowbat,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.battery,
+            SharedPatterns.rssi,
+        ],
+        type: Types.lockEnum,
+    },
     motion: {
         states: [
             {
