@@ -108,7 +108,7 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 
 ## Changelog
 ### **WORK IN PROGRESS**
--   (@hdering) Added device type `lockEnum`: a lock with numeric target and state, detected by the labels LOCKED / UNLOCKED in `common.states` (e.g. HomematicIP HmIP-DLD, which sets no roles)
+-   (@hdering) Device type `lock` detects a lock with a numeric target and state too, by the labels LOCKED / UNLOCKED in `common.states` (e.g. HomematicIP HmIP-DLD, which sets no roles): such a lock has `SET_ENUM` and `ACTUAL_ENUM` instead of `SET` and `ACTUAL`
 
 ### 6.2.0 (2026-10-23)
 -   (@GermanBluefox) Added device type `tv`, see [Fixed values of the device type `tv`](#fixed-values-of-the-device-type-tv) and [DEVICES.md](DEVICES.md)

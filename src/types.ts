@@ -54,7 +54,6 @@ export type PatternName =
     | 'location'
     | 'locationOne'
     | 'lock'
-    | 'lockEnum'
     | 'mediaPlayer'
     | 'motion'
     | 'percentage'
@@ -113,7 +112,6 @@ export enum Types {
     location = 'location',
     locationOne = 'locationOne',
     lock = 'lock',
-    lockEnum = 'lockEnum',
     media = 'media',
     motion = 'motion',
     percentage = 'percentage',

@@ -69,7 +69,6 @@ In [brackets] is given the class name of a device.
 * [GPS Location (longitude, latitude) [location]](#gps-location--longitude--latitude--location)
 * [GPS Location in single state [locationOne]](#gps-location-in-single-state-locationone)
 * [Lock [lock]](#lock-lock)
-* [Lock (enum) [lockEnum]](#lock--enum--lockenum)
 * [Media player [mediaPlayer]](#media-player-mediaplayer)
 * [Motion sensor [motion]](#motion-sensor-motion)
 * [Percentage slider [percentage]](#percentage-slider-percentage)
@@ -747,41 +746,26 @@ GPS location, where longitude and latitude are stored in one state, like `longit
 
 ### Lock [lock]
 
-Lock. Could be opened (true), closed (false) or opened completely by `OPEN` state.
+Lock. Could be opened (true), closed (false) or opened completely by `OPEN` state. A lock with a numeric target has `SET_ENUM` instead of `SET` (and `ACTUAL_ENUM` instead of `ACTUAL`): its `common.states` name the values LOCKED and UNLOCKED (OPEN optional), e.g. HomematicIP HmIP-DLD.
 
-| R | Name           | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
-|---|----------------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
-| * | SET            | switch.lock                   |      | boolean | W  |     |       | `/^switch\.lock$/`                                |
-|   | ACTUAL         | state                         |      | boolean | -  |     |       | `/^state$/`                                       |
-|   | OPEN           | button                        |      | boolean | W  |     |       |                                                   |
-|   | DOOR_STATE     | sensor.door                   |      | boolean | -  |     |       | `/^(state｜sensor)(\.door)?$/`                     |
-|   | DIRECTION      | indicator.direction           |      | boolean |    | X   |       | `/^indicator\.direction$/`                        |
-|   | DIRECTION_ENUM | value.direction               |      | number  |    |     |       | `/^(indicator｜value)\.direction$/`                |
-|   | WORKING        | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
-|   | UNREACH        | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
-|   | LOWBAT         | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
-|   | MAINTAIN       | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
-|   | ERROR          | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
-|   | BATTERY        | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
-|   | RSSI           | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
-
-
-### Lock (enum) [lockEnum]
-
-Lock with numeric target and state whose `common.states` name the values: `SET` has LOCKED and UNLOCKED (OPEN optional), `ACTUAL` reads LOCKED / UNLOCKED. E.g. HomematicIP HmIP-DLD.
-
-| R | Name      | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
-|---|-----------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
-| * | SET       | level.lock                    |      | number  | W  |     |       |                                                   |
-|   | ACTUAL    | value.lock                    |      | number  | -  |     |       |                                                   |
-|   | DIRECTION | value.direction               |      | number  | -  |     |       |                                                   |
-|   | WORKING   | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
-|   | UNREACH   | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
-|   | LOWBAT    | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
-|   | MAINTAIN  | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
-|   | ERROR     | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
-|   | BATTERY   | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
-|   | RSSI      | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
+| R     | Name           | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
+|-------|----------------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
+| 1:set | SET            | switch.lock                   |      | boolean | W  |     |       | `/^switch\.lock$/`                                |
+| 1:set | SET_ENUM       | level.lock                    |      | number  | W  |     |       | states: LOCKED, UNLOCKED                          |
+|       | ACTUAL         | state                         |      | boolean | -  |     |       | `/^state$/`                                       |
+|       | ACTUAL_ENUM    | value.lock                    |      | number  | -  |     |       | states: LOCKED, UNLOCKED                          |
+|       | OPEN           | button                        |      | boolean | W  |     |       |                                                   |
+|       | DOOR_STATE     | sensor.door                   |      | boolean | -  |     |       | `/^(state｜sensor)(\.door)?$/`                     |
+|       | DIRECTION      | indicator.direction           |      | boolean |    | X   |       | `/^indicator\.direction$/`                        |
+|       | DIRECTION_ENUM | value.direction               |      | number  |    |     |       | `/^(indicator｜value)\.direction$/`                |
+|       | DIRECTION_ENUM |                               |      | number  | -  |     |       | states: UP, DOWN                                  |
+|       | WORKING        | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
+|       | UNREACH        | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
+|       | LOWBAT         | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
+|       | MAINTAIN       | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
+|       | ERROR          | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
+|       | BATTERY        | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
+|       | RSSI           | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
 
 
 ### Media player [mediaPlayer]
