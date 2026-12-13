@@ -107,6 +107,9 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+-   (@GermanBluefox) Added optional states `GENRE`, `POWER`, `FORWARD` and `REWIND` to the media player and `FORWARD`/`REWIND` to the TV (#363)
+
 ### 6.2.0 (2026-10-23)
 -   (@GermanBluefox) Added device type `tv`, see [Fixed values of the device type `tv`](#fixed-values-of-the-device-type-tv) and [DEVICES.md](DEVICES.md)
 

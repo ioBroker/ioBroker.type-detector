@@ -775,11 +775,15 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | STOP          | button.stop                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.stop(\..*)?$/`                |
 |   | NEXT          | button.next                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.next(\..*)?$/`                |
 |   | PREV          | button.prev                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.prev(\..*)?$/`                |
+|   | FORWARD       | button.forward                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.forward(\..*)?$/`             |
+|   | REWIND        | button.reverse                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.reverse(\..*)?$/`             |
 |   | SHUFFLE       | media.mode.shuffle            |      | boolean        | W  |     |     |     |       | `/^media\.mode\.shuffle(\..*)?$/`                 |
 |   | REPEAT        | media.mode.repeat             |      | number         | W  |     |     |     |       | `/^media\.mode\.repeat(\..*)?$/`                  |
 |   | ARTIST        | media.artist                  |      | string         | -  |     |     |     |       | `/^media\.artist(\..*)?$/`                        |
 |   | ALBUM         | media.album                   |      | string         | -  |     |     |     |       | `/^media\.album(\..*)?$/`                         |
 |   | TITLE         | media.title                   |      | string         | -  |     |     |     |       | `/^media\.title(\..*)?$/`                         |
+|   | GENRE         | media.genre                   |      | string         | -  |     |     |     |       | `/^media\.genre$/`                                |
+|   | POWER         | switch.power                  |      | boolean        | W  |     |     |     |       | `/^switch\.power$/`                               |
 |   | COVER         | media.cover                   |      | string         | -  |     |     |     |       | `/^media\.cover(\.big)?$/`                        |
 |   | COVER         |                               |      | string         | -  |     |     |     |       | `/^media\.cover(\..*)$/`                          |
 |   | DURATION      | media.duration                | sec  | number         | -  |     |     |     |       | `/^media\.duration(\..*)?$/`                      |
@@ -1054,6 +1058,8 @@ TV switched on and off and controlled with the keys of a remote control (`media.
 |   | STOP          | button.stop                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.stop(\..*)?$/`       |
 |   | NEXT          | button.next                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.next(\..*)?$/`       |
 |   | PREV          | button.prev                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.prev(\..*)?$/`       |
+|   | FORWARD       | button.forward                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.forward(\..*)?$/`    |
+|   | REWIND        | button.reverse                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.reverse(\..*)?$/`    |
 |   | INPUT         | media.input                   |      | string         | W  |     |     |     |       | `/^media\.input$/`                       |
 |   | APP           | media.app                     |      | string         | W  |     |     |     |       | `/^media\.app$/`                         |
 |   | ART_MODE      | switch.mode.art               |      | boolean        | W  |     |     |     |       | `/^switch\.mode\.art$/`                  |
