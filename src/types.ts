@@ -177,6 +177,12 @@ export interface InternalDetectorState {
     /** If true, the State object has to have "common.states" defined */
     statesDefined?: boolean;
 
+    /**
+     * Labels that "common.states" must contain (case-insensitive), e.g. ['LOCKED', 'UNLOCKED'].
+     * Detects a state by what its values mean, where the adapter sets no role.
+     */
+    statesLabels?: string[];
+
     /** If required to detect the pattern as valid */
     required?: boolean;
 

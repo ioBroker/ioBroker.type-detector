@@ -39,6 +39,20 @@ import {
 import { getFunctionEnums, getParentId, getEnums, getObjectsBelowId } from './roleEnumUtils.js';
 import { patterns } from './typePatterns.js';
 
+/** True if the labels of "common.states" (object, array or "0:A;1:B" string) contain all wanted labels. */
+function hasStatesLabels(states: unknown, wanted: string[]): boolean {
+    let labels: string[] = [];
+    if (typeof states === 'string') {
+        labels = states.split(';').map(s => s.split(':').slice(1).join(':'));
+    } else if (Array.isArray(states)) {
+        labels = states.map(s => String(s));
+    } else if (states && typeof states === 'object') {
+        labels = Object.values(states as Record<string, unknown>).map(s => String(s));
+    }
+    const have = new Set(labels.map(s => s.trim().toUpperCase()));
+    return wanted.every(w => have.has(w.toUpperCase()));
+}
+
 export class ChannelDetector {
     private enums: string[] | null = null;
     private readonly cache: Record<string, PatternControl[] | null> = {};
@@ -148,6 +162,10 @@ export class ChannelDetector {
 
             if (statePattern.statesDefined === true && typeof objects[id].common.states !== 'object') {
                 // common states must be defined and object or array.
+                return false;
+            }
+
+            if (statePattern.statesLabels && !hasStatesLabels(objects[id].common.states, statePattern.statesLabels)) {
                 return false;
             }
 

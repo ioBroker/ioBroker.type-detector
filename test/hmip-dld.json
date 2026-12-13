@@ -1,0 +1,1828 @@
+{
+    "hm-rpc.1.002A0000000000": {
+        "_id": "hm-rpc.1.002A0000000000",
+        "type": "device",
+        "common": {
+            "name": "HmIP-DLD",
+            "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+PG1hc2sgaWQ9ImhtaV9IbUlQX0RMRCI+PGltYWdlIHdpZHRoPSIxMjgiIGhlaWdodD0iMTI4IiBzdHlsZT0id2lkdGg6MTI4cHg7aGVpZ2h0OjEyOHB4IiBocmVmPSJkYXRhOmltYWdlL3BuZztiYXNlNjQsaVZCT1J3MEtHZ29BQUFBTlNVaEVVZ0FBQUlBQUFBQ0FDQUFBQUFEbVZUNFhBQUFIZFVsRVFWUjRBZTNCWVdna1p4M0E0ZDhPZjNDZ0l4M3NRa2RjdU1XdWR0WEZMbnJGQlJlNllLRDVFR0hGUXdORzNROG5ucEJpNEs1Y3lxVVlJV0xrcWthOFlzU1VidUhBSzAxcHlrVWFNZElVY3BEaVNRUGQ0b3BiMk9JVXBqSWZ0ampJbEw2Z20wcHRkcFBNTzdPWmNDRDNQTngyMjIyM1dvYkVzalZIRVlJcHVGczlqaWxETXRhazFkdndLRmFjME93NTJJRWZ0RzRxUnBjaENic1JyUG5rcHF6Mmxzdjd5bFVWcnZ1TUtFTUNEV3NscEREdEwvc01zdXFXYkhRWVJZYll5cFBOTmpMTGxSNkhrUEZxdDdWTllobGlra3R2WEZXVXB4OXJjMEM1RmtETy9zeHA5NDN0bloyUUpETEVZeTBzZWxEL3dxT0tJZVVxdTYwekUzZSt0ZXY1UWM0cTNDTXZOMTFpeXhDTExDMTRjRTZ1TUdReTMxb3Z6NTU2ZXEzTCs2VGF1UHZscFI2cFdzZ0M1NllZVXAwclVIenVoUXJEYXM5TkN5azZXd0pyYVlZaDAyTVVtNi9VT016VTlRSnhaSWloWExvS1AzOXBqUUhtaGRWMjQvdS91QmJ5SGlrV2JZVjRyUzd2Y1g3MStDYnBrQVdnZnBaQnpyek53aDlzM2lQMWM5TlZtNzdjK0lWekJmYklMOCtRanFrY1pIL0RJSE5ldVB4YllZODBaZ3A4UUNabVppejZMcDhoRGVZc3NKaG4wSnpONVdlRVBaVjVoeUgyaFNwOVQ1WkpRYjBNWnBOQjQzWEtmekhaazEvaUVFdEZ3TmtnQmJOQVk0d0I5aHp5NGlSN2luUENJV1F1RDF5WTROanNzOEF5ZzJZczVoZnBrNW16SE9GaUR1U2F4WEZOWmVIME9RWVVKaW45eWFUdllwbWp5SUlGNVhtT2F4cFlzaGt3Qnk5VzZXdVVPSm8xRHl6WlJES0k0ME05OXF0dFV2ZTNnWExRNG1qQnhoaXNuQ09TZ1VhcEJZVy9NcUM4d3c4ZXBXOWlsU2c3RldpZElwS0JSdWttakcyeG45MmozR2tEazllSWRtMENicFNKWXFCaEIxRFlaYitKZFJwUDBKZnJFSzFUZ0kwNlVRdzBoQU1jWHg3WUJNWTMwUEd6K0RaUkREUUNobGsrdFJzS0tMWFFXYXRES0VRdzBMQ0JnUDJLdTFSM0FNdERLekJodDBnRUE0MGVZTE5mdVUxcEc2aHRveGRDdDBBRUF3MEJiQWFFM05NRjhsMWk4V3dpR0dnb0RzcTY5SVhFMExQeExDSVl4TkJqUDRYMU5uSDVObUdXQ0FZeDlCaVU5VWxBQWlJWUpHUTZZSVgwS1dKd2ZISStFUXdTVXVOQVNGeFdRTlluZ2tGQ3lqWng4L1FKOFJTNlJERFFxZWNZOEhrSUxlSVNLTFNJWUtCVG5HSkFLY1Q5R0gwV01aZ2dSREhRY0ZvQkF6cXFpRWxmaUY1eEZ5eWlHR2lZZ2NPQVArWkx2SjRIUEFldHNSMEtiYUlZYUNnellFQVk1Tml1QWR0ajZJaUVUS3dSeFVERExmUVl0UFVsYzJjTThCMTBKdGJobEU4VUF4M2ZaOUN1TjdGenJ3VzBTbWdVTzR5L1JDUURuV3VyRFBuSnQzbTJBV3pVaVRhMUNtUHJSREpJcnZQYTZlWTM2THRaSm9wamQ2aTBGSkVNUmpBLzdYWEdnSTI2Y0RTWlhrWWFWNGxtb0NFY0ZHNVAvZkRIQWx3NXo5SE9YMUhNTkJYUkREUVVoMUJXNzNmVGdQLzdzeHpsNHZNZXBRZDIwRENJd1dMWXlvV2xyNWVCM2ZheXcySGswdk50bk5ubk9iWUcwR1NmQnREQW1pdTk0dEJubnE5d1VIN0JBV3ZGYWFCak1KcGdaZnlSWnl3Zy9HbjJnc1dnOG54dDNzTjZjc2REeTJCRTNscmxxZXRaK3RaWHBxWUxmR0JzSmovZlZEaExEeXRzZElSUmRSWm5icnp3elRiUVd6YXJFMkhYZFhzNXAyeXFuU1g2S3Q5OTJJY1FIU0VHbjhPRWkvVzdubmw4bWI1d2M1TmNic3p5dktaaWp6a2JmRWNCSVRwQ0RBR0hXOXVjdW5UeGljZEM5cmd1N3l0TTVaWmF4Q01jUjdEY3JFeSsrbXl6elFkazRzRzNsN3ZFSlJ4UHVMVWx0Wm03MzlodTkxeklGU29GdGZXUUlqN2gyTlRtSm9YeWVNRkVkYm9idXlRanBLTFQ0YUNjaDU3QnlaRVFFeDJERTJXaVkzQ2lldWdZM0dKQ0tpWWNNOERNejVLWW9DSEVVSzNPMHJkQWNvS0dJb1pjZ1krWERFK1JuSkFHTThoODh2b2QzMktRcWRBVDBsR3ZmdmJUSFFZNVhVeDBETkp4eDBmL0xpNEhDRG9HNlhqNjErLzg3Q2tPQ05BUlVpSHZ2djVtN3NGN1NVNklJWS9HYm0waGRFUHZSeVFucEdGM3k3VEs5cDN1UXlRbXBLR1M5OXh0Y1MrVG5KQ0dmSzk5eVFwdXZNVUFJUVloQmc4Tk04Zy92VktyV1F6SWJWcG9HY1FRb21FcUZPQXpKT3VpSTZRaFJFNDE3bnZiWkpoQ3h5QU55bDUvVS83Y0ZKSVQwckJ6dmM2N1RGd2hPU0VOblUreHh5RTVJUTJsQ2twUVgvMHlpUWthYnI2TDF1bkNMSDE1a2hNMEZIRTRmT1hkajd6S0lDRUdnelFJZDMzdUhjWVpwTWo3NkFocFVOei9pZGZ1ditOZkRBdlFNVWpIMy81NTM0ZXZXU1FucE9QMTc5MzFqMzkvamVTRU5NZzlaM3lyYkc2VG5KQ0dabHZ3bHdKR0lLUkJiVE1xZzVNam1HZ1puQnlGNDZKakVJUERxQlE2QmpHWW5CeURXOHpnRmpPSW9jdkpNYmpGRERTOEhLT3lFTFFFalZBWWpVemRSS0VsbkFpNy9tRCtrUjFpRUZKbDUvSU9vaVJvcmZXSVJSaEY2SGpzWTJYemRsWUowSE4zWFJJUlJyRTYzMEVVb2tRaHFOQnpXejZqRVRSNnA3YzRRTTJSRmdPTjN2cGNqaE5rb05OZVBQTkZrMXVyUEovamZ4ckVONDJXRU1OdXE2R2FKR2RuU1UxK3RzWi9OWWlyc3BKRkswTmMxYXAvTlFRYVRUU2ttQzBVclpDYnF5RmFHZUp6R3IxbXlOa1ZqcExMNWZNT1NqcXUydzZJUjRqUFczU21lNnMyUSt4c3pyR2RMT0IxdTlzdXlXUkl4ajV6dXJlaXNwWnRtNDQ0dm1sNk9jL3pQZGNMR0UyR3BHU3MwdXNwbHk1ZGJydnR0djhIL3dHYVJGYWlRREJUbXdBQUFBQkpSVTVFcmtKZ2dnPT0iLz48L21hc2s+PHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxMjgiIHN0eWxlPSJ3aWR0aDoxMjhweDtoZWlnaHQ6MTI4cHgiIGZpbGw9ImN1cnJlbnRDb2xvciIgbWFzaz0idXJsKCNobWlfSG1JUF9ETEQpIi8+PC9zdmc+Cg=="
+        },
+        "native": {
+            "TYPE": "HmIP-DLD",
+            "SUBTYPE": "DLD",
+            "ADDRESS": "002A0000000000",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [
+                "002A0000000000:0",
+                "002A0000000000:1",
+                "002A0000000000:2",
+                "002A0000000000:3",
+                "002A0000000000:4",
+                "002A0000000000:5",
+                "002A0000000000:6",
+                "002A0000000000:7",
+                "002A0000000000:8",
+                "002A0000000000:9",
+                "002A0000000000:10"
+            ],
+            "PARENT": "",
+            "PARENT_TYPE": "",
+            "INDEX": 0,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "SERVICE"
+            ],
+            "FIRMWARE": "1.4.12",
+            "AVAILABLE_FIRMWARE": "0.0.0",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "UP_TO_DATE",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "",
+            "DIRECTION": 0,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 3
+        }
+    },
+    "hm-rpc.1.002A0000000000.0": {
+        "_id": "hm-rpc.1.002A0000000000.0",
+        "type": "channel",
+        "common": {
+            "name": "0"
+        },
+        "native": {
+            "TYPE": "MAINTENANCE",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:0",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 0,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "",
+            "DIRECTION": 0,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.0.BOOTED": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.BOOTED",
+            "role": "",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "BOOTED",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.BOOTED",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.CONFIG_PENDING": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.CONFIG_PENDING",
+            "role": "indicator",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 9,
+            "ID": "CONFIG_PENDING",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.CONFIG_PENDING",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.CONFIG_PENDING_ALARM": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.CONFIG_PENDING_ALARM",
+            "type": "number",
+            "role": "indicator.alarm",
+            "read": true,
+            "write": true,
+            "def": 0,
+            "states": {
+                "0": "NO ALARM",
+                "1": "ALARM",
+                "2": "ACKNOWLEDGED"
+            },
+            "expert": true
+        },
+        "native": {
+            "Name": "Door lock:0.CONFIG_PENDING_ALARM",
+            "TypeName": "ALARM",
+            "DP": "24082"
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.CONFIG_PENDING_ALARM",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.DUTY_CYCLE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.DUTY_CYCLE",
+            "role": "value.dutycycle",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "DUTY_CYCLE",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.DUTY_CYCLE",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.ERROR_JAMMED": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.ERROR_JAMMED",
+            "role": "",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 9,
+            "ID": "ERROR_JAMMED",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.ERROR_JAMMED",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.ERROR_JAMMED_ALARM": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.ERROR_JAMMED_ALARM",
+            "type": "number",
+            "role": "indicator.alarm",
+            "read": true,
+            "write": true,
+            "def": 0,
+            "states": {
+                "0": "NO ALARM",
+                "1": "ALARM",
+                "2": "ACKNOWLEDGED"
+            },
+            "expert": true
+        },
+        "native": {
+            "Name": "Door lock:0.ERROR_JAMMED_ALARM",
+            "TypeName": "ALARM",
+            "DP": "24087"
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.ERROR_JAMMED_ALARM",
+        "val": 2,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.FIRMWARE_UPDATE_STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.FIRMWARE_UPDATE_STATE",
+            "role": "info.status",
+            "type": "string",
+            "read": true,
+            "write": false,
+            "states": {
+                "UP_TO_DATE": "up to date",
+                "LIVE_UP_TO_DATE": "up to date (live update)",
+                "NEW_FIRMWARE_AVAILABLE": "new firmware available",
+                "LIVE_NEW_FIRMWARE_AVAILABLE": "new firmware available (live update)",
+                "DELIVER_FIRMWARE_IMAGE": "transferring firmware",
+                "LIVE_DELIVER_FIRMWARE_IMAGE": "transferring firmware (live update)",
+                "READY_FOR_UPDATE": "ready for update",
+                "DO_UPDATE_PENDING": "start the update on the device",
+                "PERFORMING_UPDATE": "performing update",
+                "BACKGROUND_UPDATE_NOT_SUPPORTED": "background update not supported"
+            },
+            "expert": true
+        },
+        "native": {},
+        "_id": "hm-rpc.1.002A0000000000.0.FIRMWARE_UPDATE_STATE",
+        "val": "UP_TO_DATE",
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.INSTALL_TEST": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.INSTALL_TEST",
+            "role": "indicator",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": true,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 3,
+            "MAX": true,
+            "FLAGS": 2,
+            "ID": "INSTALL_TEST",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.INSTALL_TEST",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.LOW_BAT": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.LOW_BAT",
+            "role": "indicator.lowbat",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 9,
+            "ID": "LOW_BAT",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.LOW_BAT",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.LOW_BAT_ALARM": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.LOW_BAT_ALARM",
+            "type": "number",
+            "role": "indicator.alarm",
+            "read": true,
+            "write": true,
+            "def": 0,
+            "states": {
+                "0": "NO ALARM",
+                "1": "ALARM",
+                "2": "ACKNOWLEDGED"
+            },
+            "expert": true
+        },
+        "native": {
+            "Name": "Door lock:0.LOW_BAT_ALARM",
+            "TypeName": "ALARM",
+            "DP": "24092"
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.LOW_BAT_ALARM",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.OPERATING_VOLTAGE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.OPERATING_VOLTAGE",
+            "role": "value.voltage",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 25.2,
+            "unit": "V"
+        },
+        "native": {
+            "MIN": 0,
+            "OPERATIONS": 5,
+            "MAX": 25.2,
+            "FLAGS": 1,
+            "ID": "OPERATING_VOLTAGE",
+            "TYPE": "FLOAT",
+            "DEFAULT": 0
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.OPERATING_VOLTAGE",
+        "val": 3.5,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.OPERATING_VOLTAGE_STATUS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.OPERATING_VOLTAGE_STATUS",
+            "role": "value.voltage.status",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 3,
+            "states": {
+                "0": "NORMAL",
+                "1": "UNKNOWN",
+                "2": "OVERFLOW",
+                "3": "EXTERNAL"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "NORMAL",
+            "OPERATIONS": 5,
+            "MAX": "EXTERNAL",
+            "FLAGS": 1,
+            "ID": "OPERATING_VOLTAGE_STATUS",
+            "TYPE": "ENUM",
+            "DEFAULT": "NORMAL",
+            "VALUE_LIST": [
+                "NORMAL",
+                "UNKNOWN",
+                "OVERFLOW",
+                "EXTERNAL"
+            ]
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.OPERATING_VOLTAGE_STATUS",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.RSSI_DEVICE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.RSSI_DEVICE",
+            "role": "value.rssi",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": -128,
+            "max": 128,
+            "unit": "dBm",
+            "expert": true
+        },
+        "native": {
+            "MIN": -128,
+            "OPERATIONS": 5,
+            "MAX": 128,
+            "FLAGS": 1,
+            "ID": "RSSI_DEVICE",
+            "TYPE": "INTEGER",
+            "DEFAULT": 0
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.RSSI_DEVICE",
+        "val": -61,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.RSSI_PEER": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.RSSI_PEER",
+            "role": "value.rssi",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": -128,
+            "max": 127,
+            "unit": "dBm"
+        },
+        "native": {
+            "MIN": -128,
+            "OPERATIONS": 5,
+            "MAX": 127,
+            "FLAGS": 1,
+            "ID": "RSSI_PEER",
+            "TYPE": "INTEGER",
+            "DEFAULT": 0
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.RSSI_PEER",
+        "val": -82,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.UNREACH": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.UNREACH",
+            "role": "indicator.unreach",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 25,
+            "ID": "UNREACH",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.UNREACH",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.UNREACH_ALARM": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.UNREACH_ALARM",
+            "type": "number",
+            "role": "indicator.alarm",
+            "read": true,
+            "write": true,
+            "def": 0,
+            "states": {
+                "0": "NO ALARM",
+                "1": "ALARM",
+                "2": "ACKNOWLEDGED"
+            },
+            "expert": true
+        },
+        "native": {
+            "Name": "Door lock:0.UNREACH_ALARM",
+            "TypeName": "ALARM",
+            "DP": "24100"
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.UNREACH_ALARM",
+        "val": 2,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.UPDATE_PENDING": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.UPDATE_PENDING",
+            "role": "indicator",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 9,
+            "ID": "UPDATE_PENDING",
+            "TYPE": "BOOL",
+            "DEFAULT": false
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.UPDATE_PENDING",
+        "val": false,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.0.UPDATE_PENDING_ALARM": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:0.UPDATE_PENDING_ALARM",
+            "type": "number",
+            "role": "indicator.alarm",
+            "read": true,
+            "write": true,
+            "def": 0,
+            "states": {
+                "0": "NO ALARM",
+                "1": "ALARM",
+                "2": "ACKNOWLEDGED"
+            },
+            "expert": true
+        },
+        "native": {
+            "Name": "Door lock:0.UPDATE_PENDING_ALARM",
+            "TypeName": "ALARM",
+            "DP": "24104"
+        },
+        "_id": "hm-rpc.1.002A0000000000.0.UPDATE_PENDING_ALARM",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1": {
+        "_id": "hm-rpc.1.002A0000000000.1",
+        "type": "channel",
+        "common": {
+            "name": "1",
+            "enums": [
+                {
+                    "_id": "enum.functions.Sicherheit",
+                    "common": {
+                        "name": "Sicherheit",
+                        "smartName": false
+                    },
+                    "native": {
+                        "Name": "Sicherheit",
+                        "TypeName": "ENUM",
+                        "EnumInfo": ""
+                    },
+                    "type": "enum"
+                },
+                {
+                    "_id": "enum.functions.Verschluss",
+                    "common": {
+                        "name": "Verschluss",
+                        "smartName": false
+                    },
+                    "native": {
+                        "Name": "Verschluss",
+                        "TypeName": "ENUM",
+                        "EnumInfo": ""
+                    },
+                    "type": "enum"
+                },
+                {
+                    "_id": "enum.rooms.FlurEG",
+                    "common": {
+                        "name": "FlurEG",
+                        "desc": ""
+                    },
+                    "native": {
+                        "Name": "FlurEG",
+                        "TypeName": "ENUM",
+                        "EnumInfo": ""
+                    },
+                    "type": "enum"
+                }
+            ]
+        },
+        "native": {
+            "TYPE": "DOOR_LOCK_STATE_TRANSMITTER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:1",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 1,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "",
+            "DIRECTION": 0,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.1.ACTIVITY_STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.ACTIVITY_STATE",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 3,
+            "states": {
+                "0": "UNKNOWN",
+                "1": "UP",
+                "2": "DOWN",
+                "3": "STABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "UNKNOWN",
+            "OPERATIONS": 5,
+            "MAX": "STABLE",
+            "FLAGS": 1,
+            "ID": "ACTIVITY_STATE",
+            "TYPE": "ENUM",
+            "DEFAULT": "UNKNOWN",
+            "VALUE_LIST": [
+                "UNKNOWN",
+                "UP",
+                "DOWN",
+                "STABLE"
+            ]
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.ACTIVITY_STATE",
+        "val": 3,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1.LOCK_STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.LOCK_STATE",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 2,
+            "states": {
+                "0": "UNKNOWN",
+                "1": "LOCKED",
+                "2": "UNLOCKED"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "UNKNOWN",
+            "OPERATIONS": 5,
+            "MAX": "UNLOCKED",
+            "FLAGS": 1,
+            "ID": "LOCK_STATE",
+            "TYPE": "ENUM",
+            "DEFAULT": "UNKNOWN",
+            "VALUE_LIST": [
+                "UNKNOWN",
+                "LOCKED",
+                "UNLOCKED"
+            ],
+            "CONTROL": "DOOR_LOCK_STATE_TRANSMITTER.LOCK_STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.LOCK_STATE",
+        "val": 2,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1.LOCK_TARGET_LEVEL": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.LOCK_TARGET_LEVEL",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 2,
+            "states": {
+                "0": "LOCKED",
+                "1": "UNLOCKED",
+                "2": "OPEN"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "LOCKED",
+            "OPERATIONS": 2,
+            "MAX": "OPEN",
+            "FLAGS": 1,
+            "ID": "LOCK_TARGET_LEVEL",
+            "TYPE": "ENUM",
+            "DEFAULT": "LOCKED",
+            "VALUE_LIST": [
+                "LOCKED",
+                "UNLOCKED",
+                "OPEN"
+            ],
+            "CONTROL": "DOOR_LOCK_STATE_TRANSMITTER.LOCK_TARGET_LEVEL"
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.LOCK_TARGET_LEVEL",
+        "val": 0,
+        "ack": false
+    },
+    "hm-rpc.1.002A0000000000.1.PROCESS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.PROCESS",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "STABLE",
+                "1": "NOT_STABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "STABLE",
+            "OPERATIONS": 5,
+            "MAX": "NOT_STABLE",
+            "FLAGS": 1,
+            "ID": "PROCESS",
+            "TYPE": "ENUM",
+            "DEFAULT": "STABLE",
+            "VALUE_LIST": [
+                "STABLE",
+                "NOT_STABLE"
+            ]
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.PROCESS",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1.SECTION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.SECTION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 15,
+            "expert": true
+        },
+        "native": {
+            "MIN": 0,
+            "OPERATIONS": 5,
+            "MAX": 15,
+            "FLAGS": 1,
+            "ID": "SECTION",
+            "TYPE": "INTEGER",
+            "DEFAULT": 0
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.SECTION",
+        "val": 3,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1.SECTION_STATUS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.SECTION_STATUS",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "NORMAL",
+                "1": "UNKNOWN"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "NORMAL",
+            "OPERATIONS": 5,
+            "MAX": "UNKNOWN",
+            "FLAGS": 1,
+            "ID": "SECTION_STATUS",
+            "TYPE": "ENUM",
+            "DEFAULT": "NORMAL",
+            "VALUE_LIST": [
+                "NORMAL",
+                "UNKNOWN"
+            ]
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.SECTION_STATUS",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.1.WP_OPTIONS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:1.WP_OPTIONS",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": true,
+            "min": 0,
+            "max": 2,
+            "states": {
+                "0": "NOP",
+                "1": "ON",
+                "2": "OFF"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "NOP",
+            "OPERATIONS": 7,
+            "MAX": "OFF",
+            "FLAGS": 1,
+            "ID": "WP_OPTIONS",
+            "TYPE": "ENUM",
+            "DEFAULT": "NOP",
+            "VALUE_LIST": [
+                "NOP",
+                "ON",
+                "OFF"
+            ],
+            "CONTROL": "DOOR_LOCK_STATE_TRANSMITTER.WP_OPTIONS"
+        },
+        "_id": "hm-rpc.1.002A0000000000.1.WP_OPTIONS",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.10": {
+        "_id": "hm-rpc.1.002A0000000000.10",
+        "type": "channel",
+        "common": {
+            "name": "10"
+        },
+        "native": {
+            "TYPE": "SWITCH_WEEK_PROFILE",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:10",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 10,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "",
+            "DIRECTION": 0,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.10.COMBINED_PARAMETER": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:10.COMBINED_PARAMETER",
+            "role": "",
+            "def": "",
+            "type": "string",
+            "read": false,
+            "write": true,
+            "expert": true
+        },
+        "native": {
+            "MIN": "",
+            "OPERATIONS": 2,
+            "MAX": "",
+            "FLAGS": 1,
+            "ID": "COMBINED_PARAMETER",
+            "TYPE": "STRING",
+            "DEFAULT": ""
+        },
+        "_id": "hm-rpc.1.002A0000000000.10.COMBINED_PARAMETER",
+        "val": "",
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_CHANNEL_LOCKS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:10.WEEK_PROGRAM_CHANNEL_LOCKS",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": true,
+            "write": false,
+            "min": 0,
+            "max": 16777215,
+            "expert": true
+        },
+        "native": {
+            "MIN": 0,
+            "OPERATIONS": 5,
+            "MAX": 16777215,
+            "FLAGS": 1,
+            "ID": "WEEK_PROGRAM_CHANNEL_LOCKS",
+            "TYPE": "INTEGER",
+            "DEFAULT": 0,
+            "CONTROL": "WEEK_PROFILE.CHANNEL_LOCKS"
+        },
+        "_id": "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_CHANNEL_LOCKS",
+        "val": 258,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_TARGET_CHANNEL_LOCK": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:10.WEEK_PROGRAM_TARGET_CHANNEL_LOCK",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 2,
+            "states": {
+                "0": "MANU_MODE",
+                "1": "AUTO_MODE_WITH_RESET",
+                "2": "AUTO_MODE_WITHOUT_RESET"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "MANU_MODE",
+            "OPERATIONS": 2,
+            "MAX": "AUTO_MODE_WITHOUT_RESET",
+            "FLAGS": 1,
+            "ID": "WEEK_PROGRAM_TARGET_CHANNEL_LOCK",
+            "TYPE": "ENUM",
+            "DEFAULT": "MANU_MODE",
+            "VALUE_LIST": [
+                "MANU_MODE",
+                "AUTO_MODE_WITH_RESET",
+                "AUTO_MODE_WITHOUT_RESET"
+            ],
+            "CONTROL": "WEEK_PROFILE.TARGET_CHANNEL_LOCK"
+        },
+        "_id": "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_TARGET_CHANNEL_LOCK",
+        "val": 1,
+        "ack": false
+    },
+    "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_TARGET_CHANNEL_LOCKS": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:10.WEEK_PROGRAM_TARGET_CHANNEL_LOCKS",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 16777215,
+            "expert": true
+        },
+        "native": {
+            "MIN": 0,
+            "OPERATIONS": 2,
+            "MAX": 16777215,
+            "FLAGS": 1,
+            "ID": "WEEK_PROGRAM_TARGET_CHANNEL_LOCKS",
+            "TYPE": "INTEGER",
+            "DEFAULT": 0,
+            "CONTROL": "WEEK_PROFILE.TARGET_CHANNEL_LOCKS"
+        },
+        "_id": "hm-rpc.1.002A0000000000.10.WEEK_PROGRAM_TARGET_CHANNEL_LOCKS",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.2": {
+        "_id": "hm-rpc.1.002A0000000000.2",
+        "type": "channel",
+        "common": {
+            "name": "2"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:2",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 2,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.2.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:2.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.2.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.2.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:2.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.2.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.3": {
+        "_id": "hm-rpc.1.002A0000000000.3",
+        "type": "channel",
+        "common": {
+            "name": "3"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:3",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 3,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.3.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:3.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.3.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.3.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:3.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.3.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.4": {
+        "_id": "hm-rpc.1.002A0000000000.4",
+        "type": "channel",
+        "common": {
+            "name": "4"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:4",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 4,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.4.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:4.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.4.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.4.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:4.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.4.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.5": {
+        "_id": "hm-rpc.1.002A0000000000.5",
+        "type": "channel",
+        "common": {
+            "name": "5"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:5",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 5,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.5.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:5.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.5.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.5.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:5.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.5.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.6": {
+        "_id": "hm-rpc.1.002A0000000000.6",
+        "type": "channel",
+        "common": {
+            "name": "6"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:6",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 6,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.6.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:6.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.6.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.6.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:6.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.6.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.7": {
+        "_id": "hm-rpc.1.002A0000000000.7",
+        "type": "channel",
+        "common": {
+            "name": "7"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:7",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 7,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.7.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:7.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.7.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.7.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:7.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.7.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.8": {
+        "_id": "hm-rpc.1.002A0000000000.8",
+        "type": "channel",
+        "common": {
+            "name": "8"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:8",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 8,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.8.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:8.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.8.ACCESS_AUTHORIZATION",
+        "val": 0,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.8.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:8.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.8.STATE",
+        "val": true,
+        "ack": true
+    },
+    "hm-rpc.1.002A0000000000.9": {
+        "_id": "hm-rpc.1.002A0000000000.9",
+        "type": "channel",
+        "common": {
+            "name": "9"
+        },
+        "native": {
+            "TYPE": "ACCESS_RECEIVER",
+            "SUBTYPE": "",
+            "ADDRESS": "002A0000000000:9",
+            "RF_ADDRESS": 0,
+            "CHILDREN": [],
+            "PARENT": "002A0000000000",
+            "PARENT_TYPE": "HmIP-DLD",
+            "INDEX": 9,
+            "AES_ACTIVE": 1,
+            "PARAMSETS": [
+                "MASTER",
+                "VALUES",
+                "LINK",
+                "SERVICE"
+            ],
+            "FIRMWARE": "",
+            "AVAILABLE_FIRMWARE": "",
+            "UPDATABLE": true,
+            "FIRMWARE_UPDATE_STATE": "",
+            "VERSION": 2,
+            "FLAGS": 1,
+            "LINK_SOURCE_ROLES": "",
+            "LINK_TARGET_ROLES": "REMOTE_CONTROL CONDITIONAL_SWITCH LEVEL SWITCH",
+            "DIRECTION": 2,
+            "GROUP": "",
+            "TEAM": "",
+            "TEAM_TAG": "",
+            "TEAM_CHANNELS": [],
+            "INTERFACE": "",
+            "ROAMING": 0,
+            "RX_MODE": 0
+        }
+    },
+    "hm-rpc.1.002A0000000000.9.ACCESS_AUTHORIZATION": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:9.ACCESS_AUTHORIZATION",
+            "role": "",
+            "def": 0,
+            "type": "number",
+            "read": false,
+            "write": true,
+            "min": 0,
+            "max": 1,
+            "states": {
+                "0": "DISABLE",
+                "1": "ENABLE"
+            },
+            "expert": true
+        },
+        "native": {
+            "MIN": "DISABLE",
+            "OPERATIONS": 2,
+            "MAX": "ENABLE",
+            "FLAGS": 1,
+            "ID": "ACCESS_AUTHORIZATION",
+            "TYPE": "ENUM",
+            "DEFAULT": "DISABLE",
+            "VALUE_LIST": [
+                "DISABLE",
+                "ENABLE"
+            ],
+            "CONTROL": "ACCESS_RECEIVER.ACCESS_AUTHORIZATION"
+        },
+        "_id": "hm-rpc.1.002A0000000000.9.ACCESS_AUTHORIZATION",
+        "val": 1,
+        "ack": false
+    },
+    "hm-rpc.1.002A0000000000.9.STATE": {
+        "type": "state",
+        "common": {
+            "name": "Door lock:9.STATE",
+            "role": "state",
+            "def": false,
+            "type": "boolean",
+            "read": true,
+            "write": false,
+            "expert": true
+        },
+        "native": {
+            "MIN": false,
+            "OPERATIONS": 5,
+            "MAX": true,
+            "FLAGS": 1,
+            "ID": "STATE",
+            "TYPE": "BOOL",
+            "DEFAULT": false,
+            "CONTROL": "ACCESS_RECEIVER.STATE"
+        },
+        "_id": "hm-rpc.1.002A0000000000.9.STATE",
+        "val": true,
+        "ack": true
+    }
+}
