@@ -107,6 +107,9 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Added device type `modeSelect` with the roles `level.mode.custom` and `value.mode.custom` for a selection among modes defined by the device (#361)
+
 ### 6.2.0 (2026-10-23)
 -   (@GermanBluefox) Added device type `tv`, see [Fixed values of the device type `tv`](#fixed-values-of-the-device-type-tv) and [DEVICES.md](DEVICES.md)
 
