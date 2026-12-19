@@ -30,7 +30,7 @@ export interface DetectDevicesOptions {
     allowedTypes?: Types[];
     /** Not these kinds of devices, default `info` */
     excludedTypes?: Types[];
-    /** States that are never a device of their own, default `UNREACH_STICKY` */
+    /** Last parts of IDs that never fill a slot of a device, default `UNREACH_STICKY` and `STICKY_UNREACH` (Homematic) */
     ignoreIndicators?: string[];
     /** `Object.keys(objects)`, sorted, if the caller has them already */
     sortedKeys?: string[];
@@ -421,7 +421,7 @@ class CatalogBuilder {
             id: candidate,
             _keysOptional: this.keys,
             _keysOptionalSorted: true,
-            ignoreIndicators: this.options.ignoreIndicators || ['UNREACH_STICKY'],
+            ignoreIndicators: this.options.ignoreIndicators || ['UNREACH_STICKY', 'STICKY_UNREACH'],
             excludedTypes: [...(this.options.excludedTypes || [Types.info])],
             ...(this.options.allowedTypes ? { allowedTypes: this.options.allowedTypes } : {}),
         };
