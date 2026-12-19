@@ -25,6 +25,16 @@
 import { ChannelDetector } from './ChannelDetector.js';
 export { roleOrEnumLight, roleOrEnumBlind, roleOrEnumWindow, roleOrEnumDoor, roleOrEnumGate } from './roleEnumUtils.js';
 export { TV_KEYS, TV_APPS, TV_INPUTS } from './tvValues.js';
+export {
+    detectDevices,
+    detectDevicesAsync,
+    type DetectDevicesOptions,
+    type DetectDevicesAsyncOptions,
+    type DeviceCatalog,
+    type CatalogDevice,
+    type CatalogEnum,
+    type CatalogOther,
+} from './detectDevices.js';
 
 export default ChannelDetector;
 export { ChannelDetector };

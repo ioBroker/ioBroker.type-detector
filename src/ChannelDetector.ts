@@ -41,6 +41,8 @@ import { patterns } from './typePatterns.js';
 
 export class ChannelDetector {
     private enums: string[] | null = null;
+    /** The objects `enums` was read from */
+    private enumsFrom: Record<string, ioBroker.Object> | null = null;
     private readonly cache: Record<string, PatternControl[] | null> = {};
 
     public static getEnums = getEnums;
@@ -831,6 +833,13 @@ export class ChannelDetector {
             if (result.length) {
                 return result;
             }
+        }
+
+        // A function enum may have come or gone since the last call: read them again for other objects, or when the
+        // caller does not want what was cached. Before, a detector that lived long kept the enums of its first call.
+        if (ignoreCache || objects !== this.enumsFrom) {
+            this.enums = null;
+            this.enumsFrom = objects;
         }
 
         if (!_keysOptional) {
