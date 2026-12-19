@@ -3822,6 +3822,88 @@ describe(`${name} TV`, () => {
         done();
     });
 
+    const sensorState = (name, role, type = 'boolean', unit) => ({
+        common: { name, type, role, unit, read: true, write: false },
+        type: 'state',
+    });
+
+    it(`${name} Must detect a presence sensor with brightness and battery`, done => {
+        const objects = {
+            'zigbee.0.radar': { common: { name: 'mmWave sensor' }, type: 'device' },
+            'zigbee.0.radar.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.radar.illuminance': sensorState('Illuminance', 'value.brightness', 'number', 'lux'),
+            'zigbee.0.radar.battery': sensorState('Battery', 'value.battery', 'number', '%'),
+            'zigbee.0.radar.available': sensorState('Not available', 'indicator.maintenance.unreach'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, {
+            ACTUAL: 'zigbee.0.radar.presence',
+            SECOND: 'zigbee.0.radar.illuminance',
+            BATTERY: 'zigbee.0.radar.battery',
+            UNREACH: 'zigbee.0.radar.available',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect the presence of a person as a presence sensor`, done => {
+        const objects = {
+            '0_userdata.0.anna': { common: { name: 'Anna' }, type: 'folder' },
+            '0_userdata.0.anna.present': {
+                common: { name: 'Anna is at home', type: 'boolean', role: 'sensor.presence', read: true, write: true },
+                type: 'state',
+            },
+        };
+
+        const controls = detect(objects, { id: '0_userdata.0.anna' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: '0_userdata.0.anna.present' });
+
+        done();
+    });
+
+    it(`${name} Must detect a presence sensor in the window function as presence, not as a window`, done => {
+        const objects = {
+            'zigbee.0.radar2': { common: { name: 'Presence at the window' }, type: 'channel' },
+            'zigbee.0.radar2.presence': sensorState('Presence', 'sensor.presence'),
+            'enum.functions.windows': {
+                type: 'enum',
+                common: { name: 'Fenster', members: ['zigbee.0.radar2'] },
+                native: {},
+            },
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar2' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: 'zigbee.0.radar2.presence' });
+
+        done();
+    });
+
+    it(`${name} Must detect motion and presence of one sensor as two devices`, done => {
+        const objects = {
+            'zigbee.0.fp1': { common: { name: 'Presence and motion sensor' }, type: 'device' },
+            'zigbee.0.fp1.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.fp1.motion': sensorState('Motion', 'sensor.motion'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.fp1' });
+        const presence = controls.find(c => c.type === Types.presence);
+        const motion = controls.find(c => c.type === Types.motion);
+
+        expect(!!presence, 'Presence must be detected');
+        expect(!!motion, 'Motion must be detected');
+        validate(presence, Types.presence, { ACTUAL: 'zigbee.0.fp1.presence' });
+        validate(motion, Types.motion, { ACTUAL: 'zigbee.0.fp1.motion' });
+
+        done();
+    });
+
     it('Must offer the fixed keys, apps and inputs as default states', done => {
         const tv = ChannelDetector.getPatterns().tv;
         const byName = name => tv.states.find(s => s.name === name);
