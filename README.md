@@ -135,7 +135,7 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 6.3.0 (2026-12-19)
 * (@GermanBluefox) Added `detectDevices`: all devices with their rooms and functions
 * (@GermanBluefox) Fixed: a reused detector now sees new function enums
 * (@GermanBluefox) Added device type `modeSelect` with the roles `level.mode.custom` and `value.mode.custom` for a selection among modes defined by the device (#361)
