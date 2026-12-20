@@ -135,7 +135,7 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 6.3.1 (2026-12-20)
 - (@GermanBluefox) `ignoreIndicators` also applies to indicators of the parent device; `detectDevices` ignores `STICKY_UNREACH` of Homematic too
 
 ### 6.3.0 (2026-12-19)
