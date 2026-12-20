@@ -761,8 +761,15 @@ export class ChannelDetector {
                 ) {
                     deviceStates = getObjectsBelowId(_keysOptional!, deviceId);
                     for (const _id of deviceStates) {
+                        // the ignored indicators count here too, e.g. STICKY_UNREACH, which sorts before UNREACH
+                        const ignored = context.ignoreIndicators.includes(_id.split('.').pop() || '');
                         context.result.states.forEach((state, i) => {
-                            if (!state.id && (state.indicator || state.searchInParent) && !state.noDeviceDetection) {
+                            if (
+                                !state.id &&
+                                (state.indicator || state.searchInParent) &&
+                                !state.noDeviceDetection &&
+                                !(ignored && state.indicator)
+                            ) {
                                 if (
                                     this._applyPattern(
                                         objects,

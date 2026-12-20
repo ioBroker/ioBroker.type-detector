@@ -110,6 +110,24 @@ describe('detectDevices', () => {
         expect(new Set(ids).size === ids.length, `Device IDs must be unique: ${ids.join(', ')}`);
     });
 
+    it('Must take UNREACH and not the STICKY_UNREACH of Homematic, which sorts before it', () => {
+        const objects = load('hm-rpc.dimmer.json');
+        const sticky = JSON.parse(JSON.stringify(objects[`${DIMMER}.0.UNREACH`]));
+        sticky._id = `${DIMMER}.0.STICKY_UNREACH`;
+        sticky.common.name = 'Dimmaktor WZ Sofa:0.STICKY_UNREACH';
+        objects[sticky._id] = sticky;
+        addEnum(objects, 'enum.rooms.living', [DIMMER]);
+
+        const catalog = detectDevices(objects);
+
+        const device = deviceOf(catalog, `${DIMMER}.2`);
+        expect(device.states.UNREACH === `${DIMMER}.0.UNREACH`, `Unexpected UNREACH ${device.states.UNREACH}`);
+        expect(
+            !catalog.devices.some(item => Object.values(item.states).includes(sticky._id)),
+            'STICKY_UNREACH must not be a state of a device',
+        );
+    });
+
     it('Must list an alias instead of the device it points to, with the room of that device', () => {
         const objects = load('light.json');
         objects['javascript.0.boolean'] = {
