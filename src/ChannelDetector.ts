@@ -41,6 +41,8 @@ import { patterns } from './typePatterns.js';
 
 export class ChannelDetector {
     private enums: string[] | null = null;
+    /** The objects `enums` was read from */
+    private enumsFrom: Record<string, ioBroker.Object> | null = null;
     private readonly cache: Record<string, PatternControl[] | null> = {};
 
     public static getEnums = getEnums;
@@ -324,6 +326,22 @@ export class ChannelDetector {
 
                                 const existingIdRole = objects[checkState.id]?.common?.role ?? '';
                                 const stateIdRole = objects[stateId]?.common?.role ?? '';
+
+                                // The same value in two units, e.g. a temperature in °C and in °F: the default unit wins.
+                                // Otherwise, the state that comes last would win.
+                                const defaultUnit = checkState.defaultUnit;
+                                if (defaultUnit && useThisMapping === undefined && stateIdRole === existingIdRole) {
+                                    const stateIdUnit = objects[stateId]?.common?.unit;
+                                    const existingIdUnit = objects[checkState.id]?.common?.unit;
+                                    if (stateIdUnit !== existingIdUnit) {
+                                        if (stateIdUnit === defaultUnit) {
+                                            useThisMapping = true;
+                                        } else if (existingIdUnit === defaultUnit) {
+                                            useThisMapping = false;
+                                        }
+                                    }
+                                }
+
                                 const defaultRole = checkState.defaultRole;
                                 if (defaultRole && useThisMapping === undefined) {
                                     // Check if the defaultRole is matching to any of the available states, then this wins
@@ -759,8 +777,15 @@ export class ChannelDetector {
                 ) {
                     deviceStates = getObjectsBelowId(_keysOptional!, deviceId);
                     for (const _id of deviceStates) {
+                        // the ignored indicators count here too, e.g. STICKY_UNREACH, which sorts before UNREACH
+                        const ignored = context.ignoreIndicators.includes(_id.split('.').pop() || '');
                         context.result.states.forEach((state, i) => {
-                            if (!state.id && (state.indicator || state.searchInParent) && !state.noDeviceDetection) {
+                            if (
+                                !state.id &&
+                                (state.indicator || state.searchInParent) &&
+                                !state.noDeviceDetection &&
+                                !(ignored && state.indicator)
+                            ) {
                                 if (
                                     this._applyPattern(
                                         objects,
@@ -831,6 +856,13 @@ export class ChannelDetector {
             if (result.length) {
                 return result;
             }
+        }
+
+        // A function enum may have come or gone since the last call: read them again for other objects, or when the
+        // caller does not want what was cached. Before, a detector that lived long kept the enums of its first call.
+        if (ignoreCache || objects !== this.enumsFrom) {
+            this.enums = null;
+            this.enumsFrom = objects;
         }
 
         if (!_keysOptional) {

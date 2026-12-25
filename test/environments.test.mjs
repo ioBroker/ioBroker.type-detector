@@ -130,6 +130,7 @@ describe('Backend: Node.js', () => {
 
         const ESM_DECLARATIONS = [
             'build/esm/ChannelDetector.d.ts',
+            'build/esm/detectDevices.d.ts',
             'build/esm/index.d.ts',
             'build/esm/roleEnumUtils.d.ts',
             'build/esm/tvValues.d.ts',

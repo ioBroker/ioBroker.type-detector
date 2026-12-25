@@ -1051,6 +1051,58 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must accept value.power.active as electric power`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        const objects = {
+            'shelly.0.EM': { common: { name: 'Energy meter' }, type: 'channel' },
+            'shelly.0.EM.ActivePower': value('value.power.active', 'W'),
+            'shelly.0.EM.ApparentPower': value('value.power.apparent', 'VA'),
+            'shelly.0.EM.Current': value('value.current', 'A'),
+            'shelly.0.EM.Voltage': value('value.voltage', 'V'),
+        };
+
+        validate(detect(objects, { id: 'shelly.0.EM' })[0], Types.electricity, {
+            ELECTRIC_POWER: 'shelly.0.EM.ActivePower',
+            CURRENT: 'shelly.0.EM.Current',
+            VOLTAGE: 'shelly.0.EM.Voltage',
+        });
+
+        done();
+    });
+
+    it(`${name} Must take the temperature in the default unit if it is reported in °C and °F`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // °F once after and once before °C in the sorted IDs, as the state that comes last won before
+        const objects = {
+            'shelly.0.Relay0': { common: { name: 'Relay' }, type: 'channel' },
+            'shelly.0.Relay0.temperatureC': value('value.temperature', '°C'),
+            'shelly.0.Relay0.temperatureF': value('value.temperature', '°F'),
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.Fahrenheit': value('value.temperature', '°F'),
+            'shelly.0.Ext.celsius': value('value.temperature', '°C'),
+        };
+
+        for (const [channel, celsius] of [
+            ['shelly.0.Relay0', 'shelly.0.Relay0.temperatureC'],
+            ['shelly.0.Ext', 'shelly.0.Ext.celsius'],
+        ]) {
+            const controls = detect(objects, { id: channel });
+            validate(controls[0], Types.temperature, { ACTUAL: celsius });
+            expect(
+                !controls.some(control => control.type === Types.temperature && control !== controls[0]),
+                'The temperature in °F must not become a second device',
+            );
+        }
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
@@ -2457,6 +2509,112 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    const louverObjects = (withActual, withStates = true) => {
+        const states = withStates
+            ? {
+                  1: 'Position 1 (up)',
+                  2: 'Position 2',
+                  3: 'Position 3',
+                  4: 'Position 4',
+                  5: 'Position 5',
+                  6: 'Position 6 (down)',
+              }
+            : undefined;
+        const objects = {
+            'matter.0.Louver': { common: { name: 'Louver position' }, type: 'channel' },
+            'matter.0.Louver.mode': {
+                common: { name: 'Mode', type: 'number', role: 'level.mode.custom', states, read: true, write: true },
+                type: 'state',
+            },
+        };
+        if (withActual) {
+            objects['matter.0.Louver.currentMode'] = {
+                common: {
+                    name: 'Current mode',
+                    type: 'number',
+                    role: 'value.mode.custom',
+                    states,
+                    read: true,
+                    write: false,
+                },
+                type: 'state',
+            };
+        }
+        return objects;
+    };
+
+    it(`${name} Must detect a mode select with the current mode`, done => {
+        const controls = detect(louverObjects(true), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+            ACTUAL: 'matter.0.Louver.currentMode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect a mode select with only the requested mode`, done => {
+        const controls = detect(louverObjects(false), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must not detect a mode select without the list of modes`, done => {
+        const controls = detect(louverObjects(true, false), { id: 'matter.0.Louver' });
+
+        expect(
+            !(controls || []).some(({ type }) => type === Types.modeSelect),
+            'A mode without common.states must not be a mode select',
+        );
+
+        done();
+    });
+
+    it(`${name} Must keep the predefined modes of a fan and an air conditioner out of the mode select`, done => {
+        const writableNumber = (name, role, states) => ({
+            common: { name, type: 'number', role, states, read: true, write: true },
+            type: 'state',
+        });
+        const objects = {
+            'matter.0.Fan2': { common: { name: 'Fan' }, type: 'channel' },
+            'matter.0.Fan2.fanMode': writableNumber('Fan mode', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.Fan2.rock': writableNumber('Rocking', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+            'matter.0.AC3': { common: { name: 'AC' }, type: 'channel' },
+            'matter.0.AC3.SET': {
+                common: { name: 'SET', role: 'level.temperature', type: 'number', unit: '°C', read: true, write: true },
+                type: 'state',
+            },
+            'matter.0.AC3.MODE': writableNumber('MODE', 'level.mode.airconditioner', { 0: 'AUTO', 3: 'COOL' }),
+            'matter.0.AC3.SPEED': writableNumber('SPEED', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.AC3.SWING': writableNumber('SWING', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+        };
+
+        const fan = detect(objects, { id: 'matter.0.Fan2' });
+        expect(fan.length === 1, `Expected a single control but found ${fan.length}`);
+        validate(fan[0], Types.fan, {
+            SPEED: 'matter.0.Fan2.fanMode',
+            SWING: 'matter.0.Fan2.rock',
+        });
+
+        const ac = detect(objects, { id: 'matter.0.AC3' });
+        expect(ac.length === 1, `Expected a single control but found ${ac.length}`);
+        validate(ac[0], Types.airCondition, {
+            SET: 'matter.0.AC3.SET',
+            MODE: 'matter.0.AC3.MODE',
+            SPEED: 'matter.0.AC3.SPEED',
+            SWING: 'matter.0.AC3.SWING',
+        });
+
+        done();
+    });
+
     it('Must detect vacuum mihome from states', done => {
         const controls = detect('./mihome-vacuum.0.json', {
             id: 'mihome-vacuum.0',
@@ -2486,6 +2644,81 @@ describe(`${name} Test Detector`, () => {
 
         validate(controls[0], Types.camera, {
             URL: 'cameras.0.cameras.cam1',
+        });
+
+        done();
+    });
+
+    it('Must detect a Matter camera with all its states as one camera, and its motion as a motion sensor', done => {
+        const id = 'matter.0.controller.node.camera';
+        const controls = detect('./matter.0.camera.json', { id });
+
+        expect(
+            JSON.stringify(controls.map(control => control.type)) === JSON.stringify([Types.camera, Types.motion]),
+            `Expected a camera and a motion sensor, but found ${controls.map(control => control.type).join(', ')}`,
+        );
+        validate(controls[1], Types.motion, { ACTUAL: `${id}.motion` }, true);
+        validate(
+            controls[0],
+            Types.camera,
+            {
+                URL: `${id}.URL`,
+                PRIVACY: `${id}.privacyLivestream`,
+                PRIVACY_RECORDING: `${id}.privacyRecording`,
+                PRIVACY_HARD: `${id}.privacyHard`,
+                NIGHTVISION: `${id}.nightVision`,
+                NIGHTVISION_ILLUMINATION: `${id}.nightVisionIllumination`,
+                HDR: `${id}.hdr`,
+                ROTATION: `${id}.imageRotation`,
+                FLIP_HORIZONTAL: `${id}.imageFlipHorizontal`,
+                FLIP_VERTICAL: `${id}.imageFlipVertical`,
+                FRAMERATE: `${id}.frameRate`,
+                SPEAKER_MUTE: `${id}.speakerMuted`,
+                SPEAKER_VOLUME: `${id}.speakerVolume`,
+                MICROPHONE_MUTE: `${id}.microphoneMuted`,
+                MICROPHONE_VOLUME: `${id}.microphoneVolume`,
+                MICROPHONE_AGC: `${id}.microphoneAgc`,
+                LED: `${id}.statusLight`,
+                LED_BRIGHTNESS: `${id}.statusLightBrightness`,
+                RECORDING_VIDEO: `${id}.localVideoRecording`,
+                RECORDING_SNAPSHOT: `${id}.localSnapshotRecording`,
+                PAN: `${id}.ptzPan`,
+                TILT: `${id}.ptzTilt`,
+                ZOOM: `${id}.ptzZoom`,
+                PRESET: `${id}.ptzPreset`,
+                WORKING: `${id}.ptzMoving`,
+                MOTION: `${id}.motion`,
+                DOORBELL: `${id}.doorbell`,
+                SNAPSHOT: `${id}.snapshot`,
+            },
+            true,
+        );
+        // Every zone of the camera belongs to it, and nothing else is left over
+        const zones = controls[0].states.filter(state => state.name === 'ZONE' && state.id).map(state => state.id);
+        expect(
+            JSON.stringify(zones) === JSON.stringify([`${id}.zone1`, `${id}.zone3`]),
+            `Unexpected zones ${JSON.stringify(zones)}`,
+        );
+        const matched = controls[0].states.filter(state => state.id).length;
+        expect(matched === 30, `Expected 30 states of the camera, but ${matched} were found`);
+
+        done();
+    });
+
+    it('Must detect a camera with only some of the Matter states', done => {
+        const id = 'matter.0.controller.node.camera';
+        const all = require('./matter.0.camera.json');
+        const objects = {};
+        for (const key of [id, `${id}.URL`, `${id}.motion`, `${id}.snapshot`]) {
+            objects[key] = JSON.parse(JSON.stringify(all[key]));
+        }
+        const controls = detect(objects, { id });
+
+        expect(controls[0].type === Types.camera, `Expected a camera first, found ${controls[0].type}`);
+        validate(controls[0], Types.camera, {
+            URL: `${id}.URL`,
+            MOTION: `${id}.motion`,
+            SNAPSHOT: `${id}.snapshot`,
         });
 
         done();
@@ -3716,6 +3949,120 @@ describe(`${name} TV`, () => {
         done();
     });
 
+    const sensorState = (name, role, type = 'boolean', unit) => ({
+        common: { name, type, role, unit, read: true, write: false },
+        type: 'state',
+    });
+
+    it(`${name} Must detect a presence sensor with brightness and battery`, done => {
+        const objects = {
+            'zigbee.0.radar': { common: { name: 'mmWave sensor' }, type: 'device' },
+            'zigbee.0.radar.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.radar.illuminance': sensorState('Illuminance', 'value.brightness', 'number', 'lux'),
+            'zigbee.0.radar.battery': sensorState('Battery', 'value.battery', 'number', '%'),
+            'zigbee.0.radar.available': sensorState('Not available', 'indicator.maintenance.unreach'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, {
+            ACTUAL: 'zigbee.0.radar.presence',
+            SECOND: 'zigbee.0.radar.illuminance',
+            BATTERY: 'zigbee.0.radar.battery',
+            UNREACH: 'zigbee.0.radar.available',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect the presence of a person as a presence sensor`, done => {
+        const objects = {
+            '0_userdata.0.anna': { common: { name: 'Anna' }, type: 'folder' },
+            '0_userdata.0.anna.present': {
+                common: { name: 'Anna is at home', type: 'boolean', role: 'sensor.presence', read: true, write: true },
+                type: 'state',
+            },
+        };
+
+        const controls = detect(objects, { id: '0_userdata.0.anna' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: '0_userdata.0.anna.present' });
+
+        done();
+    });
+
+    it(`${name} Must detect a presence sensor in the window function as presence, not as a window`, done => {
+        const objects = {
+            'zigbee.0.radar2': { common: { name: 'Presence at the window' }, type: 'channel' },
+            'zigbee.0.radar2.presence': sensorState('Presence', 'sensor.presence'),
+            'enum.functions.windows': {
+                type: 'enum',
+                common: { name: 'Fenster', members: ['zigbee.0.radar2'] },
+                native: {},
+            },
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar2' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: 'zigbee.0.radar2.presence' });
+
+        done();
+    });
+
+    it(`${name} Must detect motion and presence of one sensor as two devices`, done => {
+        const objects = {
+            'zigbee.0.fp1': { common: { name: 'Presence and motion sensor' }, type: 'device' },
+            'zigbee.0.fp1.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.fp1.motion': sensorState('Motion', 'sensor.motion'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.fp1' });
+        const presence = controls.find(c => c.type === Types.presence);
+        const motion = controls.find(c => c.type === Types.motion);
+
+        expect(!!presence, 'Presence must be detected');
+        expect(!!motion, 'Motion must be detected');
+        validate(presence, Types.presence, { ACTUAL: 'zigbee.0.fp1.presence' });
+        validate(motion, Types.motion, { ACTUAL: 'zigbee.0.fp1.motion' });
+
+        done();
+    });
+
+    it('Must offer the fixed keys, apps and inputs as default states', done => {
+        const tv = ChannelDetector.getPatterns().tv;
+        const byName = name => tv.states.find(s => s.name === name);
+
+        expect(byName('KEY').defaultRole === 'media.key', `Unexpected default role ${byName('KEY').defaultRole}`);
+        expect(JSON.stringify(byName('KEY').defaultStates) === JSON.stringify(TV_KEYS), 'KEY must offer TV_KEYS');
+        expect(JSON.stringify(byName('APP').defaultStates) === JSON.stringify(TV_APPS), 'APP must offer TV_APPS');
+        expect(JSON.stringify(byName('INPUT').defaultStates) === JSON.stringify(TV_INPUTS), 'INPUT must offer TV_INPUTS');
+
+        done();
+    });
+
+    it('Must export the fixed values of keys, apps and inputs', done => {
+        for (const code of ['UP', 'DOWN', 'LEFT', 'RIGHT', 'SELECT', 'BACK', 'HOME']) {
+            expect(TV_KEYS[code], `Key ${code} is missing`);
+        }
+        for (const app of ['YOUTUBE', 'NETFLIX', 'DISNEY_PLUS', 'PRIME_VIDEO']) {
+            expect(TV_APPS[app], `App ${app} is missing`);
+        }
+        for (const input of ['TV', 'HDMI1', 'HDMI2', 'HDMI3', 'HDMI4']) {
+            expect(TV_INPUTS[input], `Input ${input} is missing`);
+        }
+        for (const values of [TV_KEYS, TV_APPS, TV_INPUTS]) {
+            for (const key of Object.keys(values)) {
+                expect(/^[A-Z][A-Z0-9_]*$/.test(key), `Invalid key ${key}`);
+            }
+            expect(Object.isFrozen(values), 'The fixed values must not be changeable');
+        }
+
+        done();
+    });
+
     it('Must detect genre, power, forward and rewind of a media player', done => {
         const objects = {
             'squeezeboxrpc.0.Players.Kitchen': { common: { name: 'Kitchen' }, type: 'channel' },
@@ -3758,38 +4105,6 @@ describe(`${name} TV`, () => {
         expectStateToHaveId(controls[0].states, 'FORWARD', 'samsung_tizen.0.tv.forward');
         expectStateToHaveId(controls[0].states, 'REWIND', 'samsung_tizen.0.tv.rewind');
         expect(!controls.find(c => c.type === Types.media), 'Media player must not be detected');
-
-        done();
-    });
-
-    it('Must offer the fixed keys, apps and inputs as default states', done => {
-        const tv = ChannelDetector.getPatterns().tv;
-        const byName = name => tv.states.find(s => s.name === name);
-
-        expect(byName('KEY').defaultRole === 'media.key', `Unexpected default role ${byName('KEY').defaultRole}`);
-        expect(JSON.stringify(byName('KEY').defaultStates) === JSON.stringify(TV_KEYS), 'KEY must offer TV_KEYS');
-        expect(JSON.stringify(byName('APP').defaultStates) === JSON.stringify(TV_APPS), 'APP must offer TV_APPS');
-        expect(JSON.stringify(byName('INPUT').defaultStates) === JSON.stringify(TV_INPUTS), 'INPUT must offer TV_INPUTS');
-
-        done();
-    });
-
-    it('Must export the fixed values of keys, apps and inputs', done => {
-        for (const code of ['UP', 'DOWN', 'LEFT', 'RIGHT', 'SELECT', 'BACK', 'HOME']) {
-            expect(TV_KEYS[code], `Key ${code} is missing`);
-        }
-        for (const app of ['YOUTUBE', 'NETFLIX', 'DISNEY_PLUS', 'PRIME_VIDEO']) {
-            expect(TV_APPS[app], `App ${app} is missing`);
-        }
-        for (const input of ['TV', 'HDMI1', 'HDMI2', 'HDMI3', 'HDMI4']) {
-            expect(TV_INPUTS[input], `Input ${input} is missing`);
-        }
-        for (const values of [TV_KEYS, TV_APPS, TV_INPUTS]) {
-            for (const key of Object.keys(values)) {
-                expect(/^[A-Z][A-Z0-9_]*$/.test(key), `Invalid key ${key}`);
-            }
-            expect(Object.isFrozen(values), 'The fixed values must not be changeable');
-        }
 
         done();
     });
