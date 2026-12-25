@@ -1,6 +1,6 @@
 {
   "name": "@iobroker/type-detector",
-  "version": "6.3.1",
+  "version": "6.4.0",
   "description": "Detects devices in ioBroker for Material, Google home, Homekit, ...",
   "author": {
     "name": "bluefox",
@@ -23,7 +23,7 @@
     "@alcalzone/release-script": "^5.2.1",
     "@alcalzone/release-script-plugin-license": "^5.2.2",
     "@iobroker/eslint-config": "^2.3.4",
-    "@iobroker/types": "^7.2.5",
+    "@iobroker/types": "^8.0.2",
     "esbuild": "^0.28.2",
     "mocha": "^12.0.3",
     "typescript": "~6.0.3"
