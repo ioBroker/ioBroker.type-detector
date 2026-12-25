@@ -135,6 +135,11 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+-   (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
+-   (@GermanBluefox) Added: `value.power.active` is detected as `ELECTRIC_POWER`, as energy meters report the active power with this role next to the apparent and reactive power
+-   (@GermanBluefox) Fixed: if a device reports the same value in two units, e.g. a temperature in °C and in °F with the same role, the state in the default unit of the pattern is taken. Before, the state that came last in the sorted IDs won
+
 ### 6.3.1 (2026-12-20)
 - (@GermanBluefox) `ignoreIndicators` also applies to indicators of the parent device; `detectDevices` ignores `STICKY_UNREACH` of Homematic too
 
@@ -142,7 +147,6 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 * (@GermanBluefox) Added `detectDevices`: all devices with their rooms and functions
 * (@GermanBluefox) Fixed: a reused detector now sees new function enums
 * (@GermanBluefox) Added device type `modeSelect` with the roles `level.mode.custom` and `value.mode.custom` for a selection among modes defined by the device (#361)
-* (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
 
 ### 6.2.0 (2026-10-23)
 -   (@GermanBluefox) Added device type `tv`, see [Fixed values of the device type `tv`](#fixed-values-of-the-device-type-tv) and [DEVICES.md](DEVICES.md)

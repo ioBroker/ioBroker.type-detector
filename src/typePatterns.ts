@@ -185,7 +185,8 @@ const SharedPatterns: {
 
 const ElectricityPatterns: { [id: string]: InternalDetectorState } = {
     power: {
-        role: /^value\.power$/,
+        // value.power.active is the active power of energy meters, which also report the apparent and reactive power
+        role: /^value\.power(\.active)?$/,
         indicator: false,
         type: StateType.Number,
         write: false,
