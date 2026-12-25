@@ -70,8 +70,10 @@ In [brackets] is given the class name of a device.
 * [GPS Location in single state [locationOne]](#gps-location-in-single-state-locationone)
 * [Lock [lock]](#lock-lock)
 * [Media player [mediaPlayer]](#media-player-mediaplayer)
+* [Mode select [modeSelect]](#mode-select-modeselect)
 * [Motion sensor [motion]](#motion-sensor-motion)
 * [Percentage slider [percentage]](#percentage-slider-percentage)
+* [Presence sensor [presence]](#presence-sensor-presence)
 * [Pressure sensor [pressure]](#pressure-sensor-pressure)
 * [Pump [pump]](#pump-pump)
 * [RGB(W) Light with different states for every color [rgb]](#rgb-w--light-with-different-states-for-every-color-rgb)
@@ -803,6 +805,20 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | RSSI          | value.rssi                    | dBm  | number         | -  |     |     |     |       | `/^value\.rssi$/`                                 |
 
 
+### Mode select [modeSelect]
+
+Selection of one mode from a list defined by the device. The valid modes come only from `common.states` (the numbers could have gaps, so no `min`/`max`). Consumers must read the list from the object.
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                    |
+|---|----------|-------------------------------|------|---------|----|-----|-------|------------------------------------------|
+| * | SET      | level.mode.custom             |      | number  | W  |     |       | `/^level\.mode\.custom$/`                |
+|   | ACTUAL   | value.mode.custom             |      | number  | -  |     |       | `/^value\.mode\.custom$/`                |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`             |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                   |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                        |
+
+
 ### Motion sensor [motion]
 
 | R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
@@ -826,6 +842,22 @@ Same as slider, but from 0 to 100%
 | * | SET      | level                         | %    | number  | W  |     |       | `/^level(\..*)?$/`                                |
 |   | ACTUAL   | value                         | %    | number  | -  |     |       | `/^value(\..*)?$/`                                |
 |   | WORKING  | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
+|   | LOWBAT   | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
+|   | BATTERY  | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
+
+
+### Presence sensor [presence]
+
+Presence detected (true) or not (false). Unlike a motion sensor it stays true while someone is there, even without moving, e.g. a mmWave radar sensor or a person at home.
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
+|---|----------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
+| * | ACTUAL   | sensor.presence               |      | boolean |    |     |       | `/^sensor\.presence$/`                            |
+|   | SECOND   | value.brightness              | lux  | number  |    |     |       | `/brightness$/`                                   |
 |   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
 |   | LOWBAT   | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
 |   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |

@@ -41,6 +41,8 @@ import { patterns } from './typePatterns.js';
 
 export class ChannelDetector {
     private enums: string[] | null = null;
+    /** The objects `enums` was read from */
+    private enumsFrom: Record<string, ioBroker.Object> | null = null;
     private readonly cache: Record<string, PatternControl[] | null> = {};
 
     public static getEnums = getEnums;
@@ -853,8 +855,15 @@ export class ChannelDetector {
                 ) {
                     deviceStates = getObjectsBelowId(_keysOptional!, deviceId);
                     for (const _id of deviceStates) {
+                        // the ignored indicators count here too, e.g. STICKY_UNREACH, which sorts before UNREACH
+                        const ignored = context.ignoreIndicators.includes(_id.split('.').pop() || '');
                         context.result.states.forEach((state, i) => {
-                            if (!state.id && (state.indicator || state.searchInParent) && !state.noDeviceDetection) {
+                            if (
+                                !state.id &&
+                                (state.indicator || state.searchInParent) &&
+                                !state.noDeviceDetection &&
+                                !(ignored && state.indicator)
+                            ) {
                                 if (
                                     this._applyPattern(
                                         objects,
@@ -925,6 +934,13 @@ export class ChannelDetector {
             if (result.length) {
                 return result;
             }
+        }
+
+        // A function enum may have come or gone since the last call: read them again for other objects, or when the
+        // caller does not want what was cached. Before, a detector that lived long kept the enums of its first call.
+        if (ignoreCache || objects !== this.enumsFrom) {
+            this.enums = null;
+            this.enumsFrom = objects;
         }
 
         if (!_keysOptional) {
