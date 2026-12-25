@@ -58,6 +58,7 @@ export type PatternName =
     | 'modeSelect'
     | 'motion'
     | 'percentage'
+    | 'presence'
     | 'pump'
     | 'rgb'
     | 'rgbSingle'
@@ -117,6 +118,7 @@ export enum Types {
     modeSelect = 'modeSelect',
     motion = 'motion',
     percentage = 'percentage',
+    presence = 'presence',
     pump = 'pump',
     rgb = 'rgb',
     rgbSingle = 'rgbSingle',

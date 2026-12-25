@@ -2950,6 +2950,38 @@ export const patterns: { [key: string]: InternalPatternControl } = {
         ],
         type: Types.motion,
     },
+    // before `window`: its role regex without `$` would take `sensor.presence` in a window enum
+    presence: {
+        states: [
+            {
+                role: /^sensor\.presence$/,
+                indicator: false,
+                type: StateType.Boolean,
+                name: 'ACTUAL',
+                required: true,
+                defaultRole: 'sensor.presence',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            // optional
+            {
+                role: /brightness$/,
+                indicator: false,
+                type: StateType.Number,
+                name: 'SECOND',
+                required: false,
+                defaultRole: 'value.brightness',
+                defaultUnit: 'lux',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            SharedPatterns.unreach,
+            SharedPatterns.lowbat,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.battery,
+            SharedPatterns.rssi,
+        ],
+        type: Types.presence,
+    },
     contact: {
         states: [
             {
