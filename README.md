@@ -139,6 +139,8 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -   (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
 -   (@GermanBluefox) Added: `value.power.active` is detected as `ELECTRIC_POWER`, as energy meters report the active power with this role next to the apparent and reactive power
 -   (@GermanBluefox) Fixed: if a device reports the same value in two units, e.g. a temperature in °C and in °F with the same role, the state in the default unit of the pattern is taken. Before, the state that came last in the sorted IDs won
+-   (@GermanBluefox) Added optional states of Matter cameras to the device type `camera`: privacy, night vision, image, speaker and microphone, status light, local recording, pan/tilt/zoom with presets, motion of the camera and of its zones, the doorbell button and the snapshot button. The camera now keeps these states, instead of also being detected as a volume, a slider, a light or a motion sensor
+-   (@GermanBluefox) Added optional states `GENRE`, `POWER`, `FORWARD` and `REWIND` to the media player and `FORWARD`/`REWIND` to the TV (#363)
 -   (@GermanBluefox) Added: a channel or device with several sensors of the same kind, e.g. the temperature sensors of a Shelly add-on or the buttons of a Homematic actuator, gives one control per sensor. Before, only one of them was detected. A further control is made only of a single read-only value with the same role, unit and writability as in the first control, so values of several phases are not mixed and weaker candidates (e.g. role `state`) do not become devices
 
 ### 6.3.1 (2026-12-20)

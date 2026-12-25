@@ -2736,6 +2736,81 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it('Must detect a Matter camera with all its states as one camera, and its motion as a motion sensor', done => {
+        const id = 'matter.0.controller.node.camera';
+        const controls = detect('./matter.0.camera.json', { id });
+
+        expect(
+            JSON.stringify(controls.map(control => control.type)) === JSON.stringify([Types.camera, Types.motion]),
+            `Expected a camera and a motion sensor, but found ${controls.map(control => control.type).join(', ')}`,
+        );
+        validate(controls[1], Types.motion, { ACTUAL: `${id}.motion` }, true);
+        validate(
+            controls[0],
+            Types.camera,
+            {
+                URL: `${id}.URL`,
+                PRIVACY: `${id}.privacyLivestream`,
+                PRIVACY_RECORDING: `${id}.privacyRecording`,
+                PRIVACY_HARD: `${id}.privacyHard`,
+                NIGHTVISION: `${id}.nightVision`,
+                NIGHTVISION_ILLUMINATION: `${id}.nightVisionIllumination`,
+                HDR: `${id}.hdr`,
+                ROTATION: `${id}.imageRotation`,
+                FLIP_HORIZONTAL: `${id}.imageFlipHorizontal`,
+                FLIP_VERTICAL: `${id}.imageFlipVertical`,
+                FRAMERATE: `${id}.frameRate`,
+                SPEAKER_MUTE: `${id}.speakerMuted`,
+                SPEAKER_VOLUME: `${id}.speakerVolume`,
+                MICROPHONE_MUTE: `${id}.microphoneMuted`,
+                MICROPHONE_VOLUME: `${id}.microphoneVolume`,
+                MICROPHONE_AGC: `${id}.microphoneAgc`,
+                LED: `${id}.statusLight`,
+                LED_BRIGHTNESS: `${id}.statusLightBrightness`,
+                RECORDING_VIDEO: `${id}.localVideoRecording`,
+                RECORDING_SNAPSHOT: `${id}.localSnapshotRecording`,
+                PAN: `${id}.ptzPan`,
+                TILT: `${id}.ptzTilt`,
+                ZOOM: `${id}.ptzZoom`,
+                PRESET: `${id}.ptzPreset`,
+                WORKING: `${id}.ptzMoving`,
+                MOTION: `${id}.motion`,
+                DOORBELL: `${id}.doorbell`,
+                SNAPSHOT: `${id}.snapshot`,
+            },
+            true,
+        );
+        // Every zone of the camera belongs to it, and nothing else is left over
+        const zones = controls[0].states.filter(state => state.name === 'ZONE' && state.id).map(state => state.id);
+        expect(
+            JSON.stringify(zones) === JSON.stringify([`${id}.zone1`, `${id}.zone3`]),
+            `Unexpected zones ${JSON.stringify(zones)}`,
+        );
+        const matched = controls[0].states.filter(state => state.id).length;
+        expect(matched === 30, `Expected 30 states of the camera, but ${matched} were found`);
+
+        done();
+    });
+
+    it('Must detect a camera with only some of the Matter states', done => {
+        const id = 'matter.0.controller.node.camera';
+        const all = require('./matter.0.camera.json');
+        const objects = {};
+        for (const key of [id, `${id}.URL`, `${id}.motion`, `${id}.snapshot`]) {
+            objects[key] = JSON.parse(JSON.stringify(all[key]));
+        }
+        const controls = detect(objects, { id });
+
+        expect(controls[0].type === Types.camera, `Expected a camera first, found ${controls[0].type}`);
+        validate(controls[0], Types.camera, {
+            URL: `${id}.URL`,
+            MOTION: `${id}.motion`,
+            SNAPSHOT: `${id}.snapshot`,
+        });
+
+        done();
+    });
+
     it('Must detect charts from states', done => {
         const objects = {
             'echarts.0.Place.PresetMy': {
@@ -4071,6 +4146,52 @@ describe(`${name} TV`, () => {
             }
             expect(Object.isFrozen(values), 'The fixed values must not be changeable');
         }
+
+        done();
+    });
+
+    it('Must detect genre, power, forward and rewind of a media player', done => {
+        const objects = {
+            'squeezeboxrpc.0.Players.Kitchen': { common: { name: 'Kitchen' }, type: 'channel' },
+            'squeezeboxrpc.0.Players.Kitchen.state': state('State', 'number', 'media.state', false),
+            'squeezeboxrpc.0.Players.Kitchen.title': state('Title', 'string', 'media.title', false),
+            'squeezeboxrpc.0.Players.Kitchen.genre': state('Genre', 'string', 'media.genre', false),
+            'squeezeboxrpc.0.Players.Kitchen.power': state('Power', 'boolean', 'switch.power', true),
+            'squeezeboxrpc.0.Players.Kitchen.btnForward': state('Forward', 'boolean', 'button.forward', true),
+            'squeezeboxrpc.0.Players.Kitchen.btnRewind': state('Rewind', 'boolean', 'button.reverse', true),
+        };
+
+        const controls = detect(objects, { id: 'squeezeboxrpc.0.Players.Kitchen' });
+
+        validate(controls[0], Types.media, {
+            STATE: 'squeezeboxrpc.0.Players.Kitchen.state',
+            TITLE: 'squeezeboxrpc.0.Players.Kitchen.title',
+            GENRE: 'squeezeboxrpc.0.Players.Kitchen.genre',
+            POWER: 'squeezeboxrpc.0.Players.Kitchen.power',
+            FORWARD: 'squeezeboxrpc.0.Players.Kitchen.btnForward',
+            REWIND: 'squeezeboxrpc.0.Players.Kitchen.btnRewind',
+        });
+        expect(controls.length === 1, `Expected one control, but found ${controls.map(c => c.type).join(', ')}`);
+
+        done();
+    });
+
+    it('Must still detect a TV with power and key as TV and not as media player', done => {
+        const objects = {
+            ...frameTv(),
+            'samsung_tizen.0.tv.state': state('Playback state', 'number', 'media.state', false),
+            'samsung_tizen.0.tv.forward': state('Forward', 'boolean', 'button.forward', true),
+            'samsung_tizen.0.tv.rewind': state('Rewind', 'boolean', 'button.reverse', true),
+        };
+
+        const controls = detect(objects, { id: 'samsung_tizen.0.tv' });
+
+        expect(controls[0].type === Types.tv, `Expected tv but found ${controls[0].type}`);
+        expectStateToHaveId(controls[0].states, 'POWER', 'samsung_tizen.0.tv.power');
+        expectStateToHaveId(controls[0].states, 'KEY', 'samsung_tizen.0.tv.key');
+        expectStateToHaveId(controls[0].states, 'FORWARD', 'samsung_tizen.0.tv.forward');
+        expectStateToHaveId(controls[0].states, 'REWIND', 'samsung_tizen.0.tv.rewind');
+        expect(!controls.find(c => c.type === Types.media), 'Media player must not be detected');
 
         done();
     });
