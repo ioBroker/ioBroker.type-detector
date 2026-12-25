@@ -481,6 +481,8 @@ const MediaPatterns: {
     stop: InternalDetectorState;
     next: InternalDetectorState;
     prev: InternalDetectorState;
+    forward: InternalDetectorState;
+    rewind: InternalDetectorState;
     volume: InternalDetectorState;
     volumeActual: InternalDetectorState;
     mute: InternalDetectorState;
@@ -542,6 +544,26 @@ const MediaPatterns: {
         required: false,
         noSubscribe: true,
         defaultRole: 'button.prev',
+    },
+    forward: {
+        role: /^(button|action)\.forward(\..*)?$/,
+        indicator: false,
+        write: true,
+        type: StateType.Boolean,
+        name: 'FORWARD',
+        required: false,
+        noSubscribe: true,
+        defaultRole: 'button.forward',
+    },
+    rewind: {
+        role: /^(button|action)\.reverse(\..*)?$/,
+        indicator: false,
+        write: true,
+        type: StateType.Boolean,
+        name: 'REWIND',
+        required: false,
+        noSubscribe: true,
+        defaultRole: 'button.reverse',
     },
     volume: {
         role: /^level(\.volume)?$/,
@@ -640,6 +662,8 @@ export const patterns: { [key: string]: InternalPatternControl } = {
             MediaPatterns.stop,
             MediaPatterns.next,
             MediaPatterns.prev,
+            MediaPatterns.forward,
+            MediaPatterns.rewind,
             {
                 role: /^media\.input$/,
                 indicator: false,
@@ -687,6 +711,8 @@ export const patterns: { [key: string]: InternalPatternControl } = {
             MediaPatterns.stop,
             MediaPatterns.next,
             MediaPatterns.prev,
+            MediaPatterns.forward,
+            MediaPatterns.rewind,
             {
                 role: /^media\.mode\.shuffle(\..*)?$/,
                 indicator: false,
@@ -731,6 +757,24 @@ export const patterns: { [key: string]: InternalPatternControl } = {
                 name: 'TITLE',
                 required: false,
                 defaultRole: 'media.title',
+            },
+            {
+                role: /^media\.genre$/,
+                indicator: false,
+                write: false,
+                type: StateType.String,
+                name: 'GENRE',
+                required: false,
+                defaultRole: 'media.genre',
+            },
+            {
+                role: /^switch\.power$/,
+                indicator: false,
+                write: true,
+                type: StateType.Boolean,
+                name: 'POWER',
+                required: false,
+                defaultRole: 'switch.power',
             },
             // one of the following
             {

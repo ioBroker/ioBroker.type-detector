@@ -4062,4 +4062,50 @@ describe(`${name} TV`, () => {
 
         done();
     });
+
+    it('Must detect genre, power, forward and rewind of a media player', done => {
+        const objects = {
+            'squeezeboxrpc.0.Players.Kitchen': { common: { name: 'Kitchen' }, type: 'channel' },
+            'squeezeboxrpc.0.Players.Kitchen.state': state('State', 'number', 'media.state', false),
+            'squeezeboxrpc.0.Players.Kitchen.title': state('Title', 'string', 'media.title', false),
+            'squeezeboxrpc.0.Players.Kitchen.genre': state('Genre', 'string', 'media.genre', false),
+            'squeezeboxrpc.0.Players.Kitchen.power': state('Power', 'boolean', 'switch.power', true),
+            'squeezeboxrpc.0.Players.Kitchen.btnForward': state('Forward', 'boolean', 'button.forward', true),
+            'squeezeboxrpc.0.Players.Kitchen.btnRewind': state('Rewind', 'boolean', 'button.reverse', true),
+        };
+
+        const controls = detect(objects, { id: 'squeezeboxrpc.0.Players.Kitchen' });
+
+        validate(controls[0], Types.media, {
+            STATE: 'squeezeboxrpc.0.Players.Kitchen.state',
+            TITLE: 'squeezeboxrpc.0.Players.Kitchen.title',
+            GENRE: 'squeezeboxrpc.0.Players.Kitchen.genre',
+            POWER: 'squeezeboxrpc.0.Players.Kitchen.power',
+            FORWARD: 'squeezeboxrpc.0.Players.Kitchen.btnForward',
+            REWIND: 'squeezeboxrpc.0.Players.Kitchen.btnRewind',
+        });
+        expect(controls.length === 1, `Expected one control, but found ${controls.map(c => c.type).join(', ')}`);
+
+        done();
+    });
+
+    it('Must still detect a TV with power and key as TV and not as media player', done => {
+        const objects = {
+            ...frameTv(),
+            'samsung_tizen.0.tv.state': state('Playback state', 'number', 'media.state', false),
+            'samsung_tizen.0.tv.forward': state('Forward', 'boolean', 'button.forward', true),
+            'samsung_tizen.0.tv.rewind': state('Rewind', 'boolean', 'button.reverse', true),
+        };
+
+        const controls = detect(objects, { id: 'samsung_tizen.0.tv' });
+
+        expect(controls[0].type === Types.tv, `Expected tv but found ${controls[0].type}`);
+        expectStateToHaveId(controls[0].states, 'POWER', 'samsung_tizen.0.tv.power');
+        expectStateToHaveId(controls[0].states, 'KEY', 'samsung_tizen.0.tv.key');
+        expectStateToHaveId(controls[0].states, 'FORWARD', 'samsung_tizen.0.tv.forward');
+        expectStateToHaveId(controls[0].states, 'REWIND', 'samsung_tizen.0.tv.rewind');
+        expect(!controls.find(c => c.type === Types.media), 'Media player must not be detected');
+
+        done();
+    });
 });
