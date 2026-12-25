@@ -1190,6 +1190,60 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    // Many adapters use only the first control, or the first one of a type. The expected IDs of the next two tests are those
+    // that the type-detector returned when it still gave only one control per kind, so they must never change.
+    const sensorsOfOneKind = () => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        return {
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.humidity100': value('value.humidity', '%'),
+            'shelly.0.Ext.temperature100C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature100F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature101C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature101F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature102C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature102F': value('value.temperature', '°F'),
+        };
+    };
+
+    it(`${name} Must list the control first that was the only one before (Shelly add-on)`, done => {
+        for (const options of [{}, { allowedTypes: [Types.temperature] }]) {
+            const controls = detect(sensorsOfOneKind(), { id: 'shelly.0.Ext', ...options });
+            validate(controls[0], Types.temperature, {
+                ACTUAL: 'shelly.0.Ext.temperature102C',
+                SECOND: 'shelly.0.Ext.humidity100',
+            });
+        }
+
+        done();
+    });
+
+    it(`${name} Must list the controls first that were the only ones before (Homematic blind actuator)`, done => {
+        const controls = detect('./blinds.json', { id: 'hm-rpc.1.00AAABBBA74CCC' });
+
+        expect(controls[0].type === Types.blind, `Expected blind first, but found ${controls[0].type}`);
+        expectStateToHaveId(controls[0].states, 'SET', 'hm-rpc.1.00AAABBBA74CCC.4.LEVEL');
+        expect(controls[1].type === Types.percentage, `Expected percentage second, but found ${controls[1].type}`);
+        const button = controls.find(control => control.type === Types.button);
+        expectStateToHaveId(button.states, 'SET', 'hm-rpc.1.00AAABBBA74CCC.2.PRESS_SHORT');
+
+        done();
+    });
+
+    it(`${name} Must list the sensor first that was asked for with detectParent`, done => {
+        // Before, only the control of temperature102C was found, whichever of the sensors was asked for
+        for (const sensor of ['temperature100C', 'temperature101C', 'temperature102C']) {
+            const controls = detect(sensorsOfOneKind(), { id: `shelly.0.Ext.${sensor}`, detectParent: true });
+            expect(controls[0].type === Types.temperature, `Expected temperature but found ${controls[0].type}`);
+            expectStateToHaveId(controls[0].states, 'ACTUAL', `shelly.0.Ext.${sensor}`);
+        }
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
