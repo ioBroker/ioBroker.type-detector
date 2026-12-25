@@ -1233,6 +1233,93 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    // The channels and devices of the test fixtures that offer more values since a state that lost a slot stays available
+    // if it has a role of its own. "types" are all controls in their order (without info), "controls" are the ones
+    // that are new or have new states, with all their states.
+    const HM_BLIND = 'hm-rpc.1.00AAABBBA74CCC';
+    const HM_DIMMER = 'hm-rpc.1.00123456789077';
+    const SHELLY = 'shelly.0.SHDM-2#081234567896#1';
+    const FORECAST = 'weatherunderground.0.forecast';
+    [
+        {
+            title: 'the temperature and the voltage of a Homematic blind actuator',
+            file: './blinds.json',
+            id: HM_BLIND,
+            types: ['blind', 'percentage', 'button', 'button', 'temperature', 'electricity'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_BLIND}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+                electricity: {
+                    VOLTAGE: `${HM_BLIND}.0.OPERATING_VOLTAGE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the temperature of a Homematic dimmer',
+            file: './hm-rpc.dimmer.json',
+            id: HM_DIMMER,
+            types: ['dimmer', 'percentage', 'temperature'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_DIMMER}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_DIMMER}.0.RSSI_PEER`,
+                    UNREACH: `${HM_DIMMER}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the power, the energy and the temperature of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: SHELLY,
+            types: ['socket', 'location', 'percentage', 'button', 'temperature', 'illuminance'],
+            controls: {
+                socket: {
+                    SET: `${SHELLY}.lights.Switch`,
+                    ELECTRIC_POWER: `${SHELLY}.lights.Power`,
+                    CONSUMPTION: `${SHELLY}.lights.Energy`,
+                },
+                temperature: { ACTUAL: `${SHELLY}.temperatureC` },
+            },
+        },
+        {
+            title: 'the power in the light channel of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: `${SHELLY}.lights`,
+            types: ['percentage', 'socket', 'illuminance'],
+            controls: {
+                socket: { SET: `${SHELLY}.lights.Switch`, ELECTRIC_POWER: `${SHELLY}.lights.Power` },
+            },
+        },
+        {
+            title: 'the current humidity of a weather forecast',
+            file: './weather_weatherunderground.json',
+            id: FORECAST,
+            types: ['weatherForecast', 'location', 'humidity'],
+            controls: { humidity: { ACTUAL: `${FORECAST}.current.relativeHumidity` } },
+        },
+    ].forEach(({ title, file, id, types, controls: expected }) =>
+        it(`${name} Must offer ${title}`, done => {
+            const controls = detect(file, { id }).filter(control => control.type !== Types.info);
+            const found = controls.map(control => control.type).join(', ');
+            expect(found === types.join(', '), `Expected ${types.join(', ')} but found ${found}`);
+
+            for (const [type, states] of Object.entries(expected)) {
+                validate(
+                    controls.find(control => control.type === type),
+                    type,
+                    states,
+                );
+            }
+
+            done();
+        }),
+    );
+
     // Many adapters use only the first control, or the first one of a type. The expected IDs of the next two tests are those
     // that the type-detector returned when it still gave only one control per kind, so they must never change.
     const sensorsOfOneKind = () => {
