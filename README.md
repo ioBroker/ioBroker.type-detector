@@ -92,6 +92,34 @@ if (controls) {
 }
 ```
 
+## All devices of an installation
+
+`detectDevices` asks the detector about every object that is worth it and sorts what it finds into rooms and functions.
+It is the loop that vis-2, javascript, devices and matter each had before.
+
+```typescript
+import { detectDevices, Types } from '@iobroker/type-detector';
+
+const catalog = detectDevices(objects, {
+    candidates: 'enums', // the members of rooms and functions and the aliases (default), or 'all'
+    lang: 'de',
+    excludedTypes: [Types.info], // the default
+});
+
+catalog.rooms; // [{ id: 'enum.rooms.living', name: 'Wohnzimmer', icon, parent? }]
+catalog.functions; // [{ id: 'enum.functions.light', name: 'Licht' }]
+catalog.devices; // [{ id, type, name, icon, mainStateId, rooms, functions, states: { SET: id, ... }, expert, control }]
+catalog.other; // states in rooms and functions that no device took: [{ id, name, rooms, functions, expert? }]
+```
+
+-   `id` of a device is its channel, device or folder, or its state if it stands alone. It is unique in the catalog.
+-   A state belongs to one device. Indicators like `UNREACH` and `LOWBAT`, and `RSSI`, are shared by all channels of the hardware.
+-   A device that an alias points to is left out, the alias is listed. An alias outside of rooms takes the rooms of its target.
+-   `expert` names the states with `common.expert` on them or on an object above. They stay in the catalog: hide them without expert mode.
+-   The room of a device is the one of its main state, of an object above it, or else of one of its states. A room in a room has `parent`.
+
+`detectDevicesAsync(objects, { chunk, onProgress, signal })` gives the same result and gives the thread back after every `chunk` objects, so a page stays responsive. An aborted `signal` stops it with an error named `AbortError`.
+
 ## Fixed values of the device type `tv`
 
 The keys of `common.states` of `KEY` (`media.key`), `APP` (`media.app`) and `INPUT` (`media.input`) come from `TV_KEYS`, `TV_APPS` and `TV_INPUTS` - any subset, own labels, no other keys:
@@ -108,6 +136,18 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 
 ## Changelog
 ### **WORK IN PROGRESS**
+-   (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
+-   (@GermanBluefox) Added: `value.power.active` is detected as `ELECTRIC_POWER`, as energy meters report the active power with this role next to the apparent and reactive power
+-   (@GermanBluefox) Fixed: if a device reports the same value in two units, e.g. a temperature in °C and in °F with the same role, the state in the default unit of the pattern is taken. Before, the state that came last in the sorted IDs won
+-   (@GermanBluefox) Added optional states of Matter cameras to the device type `camera`: privacy, night vision, image, speaker and microphone, status light, local recording, pan/tilt/zoom with presets, motion of the camera and of its zones, the doorbell button and the snapshot button. The camera now keeps these states, instead of also being detected as a volume, a slider, a light or a motion sensor
+-   (@GermanBluefox) Added optional states `GENRE`, `POWER`, `FORWARD` and `REWIND` to the media player and `FORWARD`/`REWIND` to the TV (#363)
+
+### 6.3.1 (2026-12-20)
+- (@GermanBluefox) `ignoreIndicators` also applies to indicators of the parent device; `detectDevices` ignores `STICKY_UNREACH` of Homematic too
+
+### 6.3.0 (2026-12-19)
+* (@GermanBluefox) Added `detectDevices`: all devices with their rooms and functions
+* (@GermanBluefox) Fixed: a reused detector now sees new function enums
 * (@GermanBluefox) Added device type `modeSelect` with the roles `level.mode.custom` and `value.mode.custom` for a selection among modes defined by the device (#361)
 
 ### 6.2.0 (2026-10-23)
