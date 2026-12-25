@@ -1051,6 +1051,58 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must accept value.power.active as electric power`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        const objects = {
+            'shelly.0.EM': { common: { name: 'Energy meter' }, type: 'channel' },
+            'shelly.0.EM.ActivePower': value('value.power.active', 'W'),
+            'shelly.0.EM.ApparentPower': value('value.power.apparent', 'VA'),
+            'shelly.0.EM.Current': value('value.current', 'A'),
+            'shelly.0.EM.Voltage': value('value.voltage', 'V'),
+        };
+
+        validate(detect(objects, { id: 'shelly.0.EM' })[0], Types.electricity, {
+            ELECTRIC_POWER: 'shelly.0.EM.ActivePower',
+            CURRENT: 'shelly.0.EM.Current',
+            VOLTAGE: 'shelly.0.EM.Voltage',
+        });
+
+        done();
+    });
+
+    it(`${name} Must take the temperature in the default unit if it is reported in °C and °F`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // °F once after and once before °C in the sorted IDs, as the state that comes last won before
+        const objects = {
+            'shelly.0.Relay0': { common: { name: 'Relay' }, type: 'channel' },
+            'shelly.0.Relay0.temperatureC': value('value.temperature', '°C'),
+            'shelly.0.Relay0.temperatureF': value('value.temperature', '°F'),
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.Fahrenheit': value('value.temperature', '°F'),
+            'shelly.0.Ext.celsius': value('value.temperature', '°C'),
+        };
+
+        for (const [channel, celsius] of [
+            ['shelly.0.Relay0', 'shelly.0.Relay0.temperatureC'],
+            ['shelly.0.Ext', 'shelly.0.Ext.celsius'],
+        ]) {
+            const controls = detect(objects, { id: channel });
+            validate(controls[0], Types.temperature, { ACTUAL: celsius });
+            expect(
+                !controls.some(control => control.type === Types.temperature && control !== controls[0]),
+                'The temperature in °F must not become a second device',
+            );
+        }
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
@@ -2457,6 +2509,112 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    const louverObjects = (withActual, withStates = true) => {
+        const states = withStates
+            ? {
+                  1: 'Position 1 (up)',
+                  2: 'Position 2',
+                  3: 'Position 3',
+                  4: 'Position 4',
+                  5: 'Position 5',
+                  6: 'Position 6 (down)',
+              }
+            : undefined;
+        const objects = {
+            'matter.0.Louver': { common: { name: 'Louver position' }, type: 'channel' },
+            'matter.0.Louver.mode': {
+                common: { name: 'Mode', type: 'number', role: 'level.mode.custom', states, read: true, write: true },
+                type: 'state',
+            },
+        };
+        if (withActual) {
+            objects['matter.0.Louver.currentMode'] = {
+                common: {
+                    name: 'Current mode',
+                    type: 'number',
+                    role: 'value.mode.custom',
+                    states,
+                    read: true,
+                    write: false,
+                },
+                type: 'state',
+            };
+        }
+        return objects;
+    };
+
+    it(`${name} Must detect a mode select with the current mode`, done => {
+        const controls = detect(louverObjects(true), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+            ACTUAL: 'matter.0.Louver.currentMode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect a mode select with only the requested mode`, done => {
+        const controls = detect(louverObjects(false), { id: 'matter.0.Louver' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.modeSelect, {
+            SET: 'matter.0.Louver.mode',
+        });
+
+        done();
+    });
+
+    it(`${name} Must not detect a mode select without the list of modes`, done => {
+        const controls = detect(louverObjects(true, false), { id: 'matter.0.Louver' });
+
+        expect(
+            !(controls || []).some(({ type }) => type === Types.modeSelect),
+            'A mode without common.states must not be a mode select',
+        );
+
+        done();
+    });
+
+    it(`${name} Must keep the predefined modes of a fan and an air conditioner out of the mode select`, done => {
+        const writableNumber = (name, role, states) => ({
+            common: { name, type: 'number', role, states, read: true, write: true },
+            type: 'state',
+        });
+        const objects = {
+            'matter.0.Fan2': { common: { name: 'Fan' }, type: 'channel' },
+            'matter.0.Fan2.fanMode': writableNumber('Fan mode', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.Fan2.rock': writableNumber('Rocking', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+            'matter.0.AC3': { common: { name: 'AC' }, type: 'channel' },
+            'matter.0.AC3.SET': {
+                common: { name: 'SET', role: 'level.temperature', type: 'number', unit: '°C', read: true, write: true },
+                type: 'state',
+            },
+            'matter.0.AC3.MODE': writableNumber('MODE', 'level.mode.airconditioner', { 0: 'AUTO', 3: 'COOL' }),
+            'matter.0.AC3.SPEED': writableNumber('SPEED', 'level.mode.fan', { 0: 'AUTO', 1: 'HIGH' }),
+            'matter.0.AC3.SWING': writableNumber('SWING', 'level.mode.swing', { 0: 'AUTO', 2: 'STATIONARY' }),
+        };
+
+        const fan = detect(objects, { id: 'matter.0.Fan2' });
+        expect(fan.length === 1, `Expected a single control but found ${fan.length}`);
+        validate(fan[0], Types.fan, {
+            SPEED: 'matter.0.Fan2.fanMode',
+            SWING: 'matter.0.Fan2.rock',
+        });
+
+        const ac = detect(objects, { id: 'matter.0.AC3' });
+        expect(ac.length === 1, `Expected a single control but found ${ac.length}`);
+        validate(ac[0], Types.airCondition, {
+            SET: 'matter.0.AC3.SET',
+            MODE: 'matter.0.AC3.MODE',
+            SPEED: 'matter.0.AC3.SPEED',
+            SWING: 'matter.0.AC3.SWING',
+        });
+
+        done();
+    });
+
     it('Must detect vacuum mihome from states', done => {
         const controls = detect('./mihome-vacuum.0.json', {
             id: 'mihome-vacuum.0',
@@ -3787,6 +3945,88 @@ describe(`${name} TV`, () => {
             },
             true,
         );
+
+        done();
+    });
+
+    const sensorState = (name, role, type = 'boolean', unit) => ({
+        common: { name, type, role, unit, read: true, write: false },
+        type: 'state',
+    });
+
+    it(`${name} Must detect a presence sensor with brightness and battery`, done => {
+        const objects = {
+            'zigbee.0.radar': { common: { name: 'mmWave sensor' }, type: 'device' },
+            'zigbee.0.radar.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.radar.illuminance': sensorState('Illuminance', 'value.brightness', 'number', 'lux'),
+            'zigbee.0.radar.battery': sensorState('Battery', 'value.battery', 'number', '%'),
+            'zigbee.0.radar.available': sensorState('Not available', 'indicator.maintenance.unreach'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, {
+            ACTUAL: 'zigbee.0.radar.presence',
+            SECOND: 'zigbee.0.radar.illuminance',
+            BATTERY: 'zigbee.0.radar.battery',
+            UNREACH: 'zigbee.0.radar.available',
+        });
+
+        done();
+    });
+
+    it(`${name} Must detect the presence of a person as a presence sensor`, done => {
+        const objects = {
+            '0_userdata.0.anna': { common: { name: 'Anna' }, type: 'folder' },
+            '0_userdata.0.anna.present': {
+                common: { name: 'Anna is at home', type: 'boolean', role: 'sensor.presence', read: true, write: true },
+                type: 'state',
+            },
+        };
+
+        const controls = detect(objects, { id: '0_userdata.0.anna' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: '0_userdata.0.anna.present' });
+
+        done();
+    });
+
+    it(`${name} Must detect a presence sensor in the window function as presence, not as a window`, done => {
+        const objects = {
+            'zigbee.0.radar2': { common: { name: 'Presence at the window' }, type: 'channel' },
+            'zigbee.0.radar2.presence': sensorState('Presence', 'sensor.presence'),
+            'enum.functions.windows': {
+                type: 'enum',
+                common: { name: 'Fenster', members: ['zigbee.0.radar2'] },
+                native: {},
+            },
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.radar2' });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.presence, { ACTUAL: 'zigbee.0.radar2.presence' });
+
+        done();
+    });
+
+    it(`${name} Must detect motion and presence of one sensor as two devices`, done => {
+        const objects = {
+            'zigbee.0.fp1': { common: { name: 'Presence and motion sensor' }, type: 'device' },
+            'zigbee.0.fp1.presence': sensorState('Presence', 'sensor.presence'),
+            'zigbee.0.fp1.motion': sensorState('Motion', 'sensor.motion'),
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.fp1' });
+        const presence = controls.find(c => c.type === Types.presence);
+        const motion = controls.find(c => c.type === Types.motion);
+
+        expect(!!presence, 'Presence must be detected');
+        expect(!!motion, 'Motion must be detected');
+        validate(presence, Types.presence, { ACTUAL: 'zigbee.0.fp1.presence' });
+        validate(motion, Types.motion, { ACTUAL: 'zigbee.0.fp1.motion' });
 
         done();
     });

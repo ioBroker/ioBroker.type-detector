@@ -185,7 +185,8 @@ const SharedPatterns: {
 
 const ElectricityPatterns: { [id: string]: InternalDetectorState } = {
     power: {
-        role: /^value\.power$/,
+        // value.power.active is the active power of energy meters, which also report the apparent and reactive power
+        role: /^value\.power(\.active)?$/,
         indicator: false,
         type: StateType.Number,
         write: false,
@@ -2369,6 +2370,39 @@ export const patterns: { [key: string]: InternalPatternControl } = {
         ],
         type: Types.vacuumCleaner,
     },
+    // After the devices with predefined `level.mode.*` roles, so they keep their own types
+    modeSelect: {
+        states: [
+            {
+                // The device defines the list of modes, so no `min`/`max` and no default states
+                role: /^level\.mode\.custom$/,
+                indicator: false,
+                write: true,
+                type: StateType.Number,
+                statesDefined: true,
+                name: 'SET',
+                required: true,
+                defaultRole: 'level.mode.custom',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            // optional
+            {
+                role: /^value\.mode\.custom$/,
+                indicator: false,
+                write: false,
+                type: StateType.Number,
+                statesDefined: true,
+                name: 'ACTUAL',
+                required: false,
+                defaultRole: 'value.mode.custom',
+            },
+            SharedPatterns.unreach,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.rssi,
+        ],
+        type: Types.modeSelect,
+    },
     blinds: {
         states: [
             {
@@ -3177,6 +3211,38 @@ export const patterns: { [key: string]: InternalPatternControl } = {
             SharedPatterns.rssi,
         ],
         type: Types.motion,
+    },
+    // before `window`: its role regex without `$` would take `sensor.presence` in a window enum
+    presence: {
+        states: [
+            {
+                role: /^sensor\.presence$/,
+                indicator: false,
+                type: StateType.Boolean,
+                name: 'ACTUAL',
+                required: true,
+                defaultRole: 'sensor.presence',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            // optional
+            {
+                role: /brightness$/,
+                indicator: false,
+                type: StateType.Number,
+                name: 'SECOND',
+                required: false,
+                defaultRole: 'value.brightness',
+                defaultUnit: 'lux',
+                ignoreRole: IGNORE_SETTINGS_REGEX,
+            },
+            SharedPatterns.unreach,
+            SharedPatterns.lowbat,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.battery,
+            SharedPatterns.rssi,
+        ],
+        type: Types.presence,
     },
     contact: {
         states: [
