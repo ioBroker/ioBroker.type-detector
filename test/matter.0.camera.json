@@ -1,0 +1,406 @@
+{
+    "matter.0.controller.node.camera": {
+        "type": "device",
+        "common": {
+            "name": "Camera"
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera"
+    },
+    "matter.0.controller.node.camera.URL": {
+        "type": "state",
+        "common": {
+            "name": "URL",
+            "role": "link.camera",
+            "type": "string",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.URL"
+    },
+    "matter.0.controller.node.camera.privacyLivestream": {
+        "type": "state",
+        "common": {
+            "name": "privacyLivestream",
+            "role": "switch.camera.privacy",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.privacyLivestream"
+    },
+    "matter.0.controller.node.camera.privacyRecording": {
+        "type": "state",
+        "common": {
+            "name": "privacyRecording",
+            "role": "switch.camera.privacy.recording",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.privacyRecording"
+    },
+    "matter.0.controller.node.camera.privacyHard": {
+        "type": "state",
+        "common": {
+            "name": "privacyHard",
+            "role": "indicator.camera.privacy",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.privacyHard"
+    },
+    "matter.0.controller.node.camera.nightVision": {
+        "type": "state",
+        "common": {
+            "name": "nightVision",
+            "role": "level.camera.nightvision",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "states": {
+                "0": "Off",
+                "1": "On",
+                "2": "Auto"
+            }
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.nightVision"
+    },
+    "matter.0.controller.node.camera.nightVisionIllumination": {
+        "type": "state",
+        "common": {
+            "name": "nightVisionIllumination",
+            "role": "level.camera.nightvision.illumination",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "states": {
+                "0": "Off",
+                "1": "On",
+                "2": "Auto"
+            }
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.nightVisionIllumination"
+    },
+    "matter.0.controller.node.camera.hdr": {
+        "type": "state",
+        "common": {
+            "name": "hdr",
+            "role": "switch.camera.hdr",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.hdr"
+    },
+    "matter.0.controller.node.camera.imageRotation": {
+        "type": "state",
+        "common": {
+            "name": "imageRotation",
+            "role": "level.camera.rotation",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "unit": "°",
+            "min": 0,
+            "max": 359
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.imageRotation"
+    },
+    "matter.0.controller.node.camera.imageFlipHorizontal": {
+        "type": "state",
+        "common": {
+            "name": "imageFlipHorizontal",
+            "role": "switch.camera.flip.horizontal",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.imageFlipHorizontal"
+    },
+    "matter.0.controller.node.camera.imageFlipVertical": {
+        "type": "state",
+        "common": {
+            "name": "imageFlipVertical",
+            "role": "switch.camera.flip.vertical",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.imageFlipVertical"
+    },
+    "matter.0.controller.node.camera.frameRate": {
+        "type": "state",
+        "common": {
+            "name": "frameRate",
+            "role": "value.camera.framerate",
+            "type": "number",
+            "read": true,
+            "write": false,
+            "unit": "fps"
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.frameRate"
+    },
+    "matter.0.controller.node.camera.speakerMuted": {
+        "type": "state",
+        "common": {
+            "name": "speakerMuted",
+            "role": "switch.camera.speaker.mute",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.speakerMuted"
+    },
+    "matter.0.controller.node.camera.speakerVolume": {
+        "type": "state",
+        "common": {
+            "name": "speakerVolume",
+            "role": "level.camera.speaker.volume",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "min": 10,
+            "max": 200
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.speakerVolume"
+    },
+    "matter.0.controller.node.camera.microphoneMuted": {
+        "type": "state",
+        "common": {
+            "name": "microphoneMuted",
+            "role": "switch.camera.microphone.mute",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.microphoneMuted"
+    },
+    "matter.0.controller.node.camera.microphoneVolume": {
+        "type": "state",
+        "common": {
+            "name": "microphoneVolume",
+            "role": "level.camera.microphone.volume",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "min": 0,
+            "max": 254
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.microphoneVolume"
+    },
+    "matter.0.controller.node.camera.microphoneAgc": {
+        "type": "state",
+        "common": {
+            "name": "microphoneAgc",
+            "role": "switch.camera.microphone.agc",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.microphoneAgc"
+    },
+    "matter.0.controller.node.camera.statusLight": {
+        "type": "state",
+        "common": {
+            "name": "statusLight",
+            "role": "switch.camera.led",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.statusLight"
+    },
+    "matter.0.controller.node.camera.statusLightBrightness": {
+        "type": "state",
+        "common": {
+            "name": "statusLightBrightness",
+            "role": "level.camera.led.brightness",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "states": {
+                "0": "Auto",
+                "1": "Low",
+                "2": "Medium",
+                "3": "High"
+            }
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.statusLightBrightness"
+    },
+    "matter.0.controller.node.camera.localVideoRecording": {
+        "type": "state",
+        "common": {
+            "name": "localVideoRecording",
+            "role": "switch.camera.recording.video",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.localVideoRecording"
+    },
+    "matter.0.controller.node.camera.localSnapshotRecording": {
+        "type": "state",
+        "common": {
+            "name": "localSnapshotRecording",
+            "role": "switch.camera.recording.snapshot",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.localSnapshotRecording"
+    },
+    "matter.0.controller.node.camera.ptzPan": {
+        "type": "state",
+        "common": {
+            "name": "ptzPan",
+            "role": "level.camera.pan",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "unit": "°",
+            "min": -170,
+            "max": 170
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.ptzPan"
+    },
+    "matter.0.controller.node.camera.ptzTilt": {
+        "type": "state",
+        "common": {
+            "name": "ptzTilt",
+            "role": "level.camera.tilt",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "unit": "°",
+            "min": -90,
+            "max": 90
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.ptzTilt"
+    },
+    "matter.0.controller.node.camera.ptzZoom": {
+        "type": "state",
+        "common": {
+            "name": "ptzZoom",
+            "role": "level.camera.zoom",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "min": 1,
+            "max": 10
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.ptzZoom"
+    },
+    "matter.0.controller.node.camera.ptzPreset": {
+        "type": "state",
+        "common": {
+            "name": "ptzPreset",
+            "role": "level.camera.preset",
+            "type": "number",
+            "read": true,
+            "write": true,
+            "states": {
+                "1": "Door",
+                "2": "Preset 2"
+            }
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.ptzPreset"
+    },
+    "matter.0.controller.node.camera.ptzMoving": {
+        "type": "state",
+        "common": {
+            "name": "ptzMoving",
+            "role": "indicator.working",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.ptzMoving"
+    },
+    "matter.0.controller.node.camera.motion": {
+        "type": "state",
+        "common": {
+            "name": "motion",
+            "role": "sensor.motion",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.motion"
+    },
+    "matter.0.controller.node.camera.zone1": {
+        "type": "state",
+        "common": {
+            "name": "zone1",
+            "role": "sensor.motion.zone",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.zone1"
+    },
+    "matter.0.controller.node.camera.zone3": {
+        "type": "state",
+        "common": {
+            "name": "zone3",
+            "role": "sensor.motion.zone",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.zone3"
+    },
+    "matter.0.controller.node.camera.doorbell": {
+        "type": "state",
+        "common": {
+            "name": "doorbell",
+            "role": "button.press.doorbell",
+            "type": "boolean",
+            "read": true,
+            "write": false
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.doorbell"
+    },
+    "matter.0.controller.node.camera.snapshot": {
+        "type": "state",
+        "common": {
+            "name": "snapshot",
+            "role": "button.camera.snapshot",
+            "type": "boolean",
+            "read": true,
+            "write": true
+        },
+        "native": {},
+        "_id": "matter.0.controller.node.camera.snapshot"
+    }
+}
