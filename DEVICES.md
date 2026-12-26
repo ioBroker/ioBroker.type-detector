@@ -70,8 +70,10 @@ In [brackets] is given the class name of a device.
 * [GPS Location in single state [locationOne]](#gps-location-in-single-state-locationone)
 * [Lock [lock]](#lock-lock)
 * [Media player [mediaPlayer]](#media-player-mediaplayer)
+* [Mode select [modeSelect]](#mode-select-modeselect)
 * [Motion sensor [motion]](#motion-sensor-motion)
 * [Percentage slider [percentage]](#percentage-slider-percentage)
+* [Presence sensor [presence]](#presence-sensor-presence)
 * [Pressure sensor [pressure]](#pressure-sensor-pressure)
 * [Pump [pump]](#pump-pump)
 * [RGB(W) Light with different states for every color [rgb]](#rgb-w--light-with-different-states-for-every-color-rgb)
@@ -113,7 +115,7 @@ Air conditioner with warming and cooling functions.
 |            | FILTER_CONDITION        | value.filter                  | %    | number         | -  |     |       | `/^value\.filter$/`                                |
 |            | FILTER_CONDITION_CARBON | value.filter.carbon           | %    | number         | -  |     |       | `/^value\.filter\.carbon$/`                        |
 |            | FILTER_CHANGE           | indicator.maintenance.filter  |      | boolean        |    | X   |       | `/^indicator\.maintenance\.filter$/`               |
-|            | ELECTRIC_POWER          | value.power                   | W    | number         | -  |     |       | `/^value\.power$/`                                 |
+|            | ELECTRIC_POWER          | value.power                   | W    | number         | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |            | CURRENT                 | value.current                 | mA   | number         | -  |     |       | `/^value\.current$/`                               |
 |            | VOLTAGE                 | value.voltage                 | V    | number         | -  |     |       | `/^value\.voltage$/`                               |
 |            | CONSUMPTION             | value.energy.consumed         | Wh   | number         | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -143,7 +145,7 @@ Air purifier controlled by a speed mode. Could optionally have a continuous spee
 | 1:filter | FILTER_CONDITION_CARBON | value.filter.carbon           | %    | number         | -  |     |       | `/^value\.filter\.carbon$/`                        |
 |          | FILTER_CHANGE           | indicator.maintenance.filter  |      | boolean        |    | X   |       | `/^indicator\.maintenance\.filter$/`               |
 |          | ON_TIME                 | level.timer.off               | s    | number         | W  |     |       | `/^level\.timer\.off$/`                            |
-|          | ELECTRIC_POWER          | value.power                   | W    | number         | -  |     |       | `/^value\.power$/`                                 |
+|          | ELECTRIC_POWER          | value.power                   | W    | number         | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |          | CURRENT                 | value.current                 | mA   | number         | -  |     |       | `/^value\.current$/`                               |
 |          | VOLTAGE                 | value.voltage                 | V    | number         | -  |     |       | `/^value\.voltage$/`                               |
 |          | CONSUMPTION             | value.energy.consumed         | Wh   | number         | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -286,20 +288,48 @@ Button with feedback. It is known if the button pressed or not.
 
 IP/Web Camera.
 
-| R | Name             | Role                           | Unit | Type    | Wr | Ind | Multi | Regex                                                      |
-|---|------------------|--------------------------------|------|---------|----|-----|-------|------------------------------------------------------------|
-| * | URL              | link.camera                    |      | string  |    |     |       | `/^link\.camera(\.\w+)?$/`                                 |
-|   | AUTOFOCUS        | switch.camera.autofocus        |      | boolean | W  |     |       | `/^switch(\.camera)?\.autofocus$/`                         |
-|   | AUTOWHITEBALANCE | switch.camera.autowhitebalance |      | boolean | W  |     |       | `/^switch(\.camera)?\.autowhitebalance$/`                  |
-|   | BRIGHTNESS       | switch.camera.brightness       |      | boolean | W  |     |       | `/^switch(\.camera)?\.brightness$/`                        |
-|   | NIGHTMODE        | switch.camera.nightmode        |      | boolean | W  |     |       | `/^switch(\.camera)?\.nightmode$/`                         |
-|   | PTZ              | level.camera.position          |      | number  | W  |     |       | `/^level(\.camera)?\.position$｜^level(\.camera)?(\.ptz)$/` |
-|   | UNREACH          | indicator.maintenance.unreach  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`                   |
-|   | LOWBAT           | indicator.maintenance.lowbat   |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/`          |
-|   | MAINTAIN         | indicator.maintenance          |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                               |
-|   | ERROR            | indicator.error                |      |         |    | X   |       | `/^indicator\.error$/`                                     |
-|   | BATTERY          | value.battery                  | %    | number  | -  |     |       | `/^value\.battery$/`                                       |
-|   | RSSI             | value.rssi                     | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                          |
+| R | Name                     | Role                                  | Unit | Type    | Wr | Ind | Multi | Regex                                                      |
+|---|--------------------------|---------------------------------------|------|---------|----|-----|-------|------------------------------------------------------------|
+| * | URL                      | link.camera                           |      | string  |    |     |       | `/^link\.camera(\.\w+)?$/`                                 |
+|   | AUTOFOCUS                | switch.camera.autofocus               |      | boolean | W  |     |       | `/^switch(\.camera)?\.autofocus$/`                         |
+|   | AUTOWHITEBALANCE         | switch.camera.autowhitebalance        |      | boolean | W  |     |       | `/^switch(\.camera)?\.autowhitebalance$/`                  |
+|   | BRIGHTNESS               | switch.camera.brightness              |      | boolean | W  |     |       | `/^switch(\.camera)?\.brightness$/`                        |
+|   | NIGHTMODE                | switch.camera.nightmode               |      | boolean | W  |     |       | `/^switch(\.camera)?\.nightmode$/`                         |
+|   | PTZ                      | level.camera.position                 |      | number  | W  |     |       | `/^level(\.camera)?\.position$｜^level(\.camera)?(\.ptz)$/` |
+|   | PRIVACY                  | switch.camera.privacy                 |      | boolean | W  |     |       | `/^switch\.camera\.privacy$/`                              |
+|   | PRIVACY_RECORDING        | switch.camera.privacy.recording       |      | boolean | W  |     |       | `/^switch\.camera\.privacy\.recording$/`                   |
+|   | PRIVACY_HARD             | indicator.camera.privacy              |      | boolean | -  | X   |       | `/^indicator\.camera\.privacy$/`                           |
+|   | NIGHTVISION              | level.camera.nightvision              |      | number  | W  |     |       | `/^level\.camera\.nightvision$/`                           |
+|   | NIGHTVISION_ILLUMINATION | level.camera.nightvision.illumination |      | number  | W  |     |       | `/^level\.camera\.nightvision\.illumination$/`             |
+|   | HDR                      | switch.camera.hdr                     |      | boolean | W  |     |       | `/^switch\.camera\.hdr$/`                                  |
+|   | ROTATION                 | level.camera.rotation                 | °    | number  | W  |     |       | `/^level\.camera\.rotation$/`                              |
+|   | FLIP_HORIZONTAL          | switch.camera.flip.horizontal         |      | boolean | W  |     |       | `/^switch\.camera\.flip\.horizontal$/`                     |
+|   | FLIP_VERTICAL            | switch.camera.flip.vertical           |      | boolean | W  |     |       | `/^switch\.camera\.flip\.vertical$/`                       |
+|   | FRAMERATE                | value.camera.framerate                | fps  | number  | -  |     |       | `/^value\.camera\.framerate$/`                             |
+|   | SPEAKER_MUTE             | switch.camera.speaker.mute            |      | boolean | W  |     |       | `/^switch\.camera\.speaker\.mute$/`                        |
+|   | SPEAKER_VOLUME           | level.camera.speaker.volume           |      | number  | W  |     |       | `/^level\.camera\.speaker\.volume$/`                       |
+|   | MICROPHONE_MUTE          | switch.camera.microphone.mute         |      | boolean | W  |     |       | `/^switch\.camera\.microphone\.mute$/`                     |
+|   | MICROPHONE_VOLUME        | level.camera.microphone.volume        |      | number  | W  |     |       | `/^level\.camera\.microphone\.volume$/`                    |
+|   | MICROPHONE_AGC           | switch.camera.microphone.agc          |      | boolean | W  |     |       | `/^switch\.camera\.microphone\.agc$/`                      |
+|   | LED                      | switch.camera.led                     |      | boolean | W  |     |       | `/^switch\.camera\.led$/`                                  |
+|   | LED_BRIGHTNESS           | level.camera.led.brightness           |      | number  | W  |     |       | `/^level\.camera\.led\.brightness$/`                       |
+|   | RECORDING_VIDEO          | switch.camera.recording.video         |      | boolean | W  |     |       | `/^switch\.camera\.recording\.video$/`                     |
+|   | RECORDING_SNAPSHOT       | switch.camera.recording.snapshot      |      | boolean | W  |     |       | `/^switch\.camera\.recording\.snapshot$/`                  |
+|   | PAN                      | level.camera.pan                      | °    | number  | W  |     |       | `/^level\.camera\.pan$/`                                   |
+|   | TILT                     | level.camera.tilt                     | °    | number  | W  |     |       | `/^level\.camera\.tilt$/`                                  |
+|   | ZOOM                     | level.camera.zoom                     |      | number  | W  |     |       | `/^level\.camera\.zoom$/`                                  |
+|   | PRESET                   | level.camera.preset                   |      | number  | W  |     |       | `/^level\.camera\.preset$/`                                |
+|   | WORKING                  | indicator.working                     |      |         |    | X   |       | `/^indicator\.working$/`                                   |
+|   | MOTION                   | sensor.motion                         |      | boolean | -  | X   |       | `/^sensor\.motion$/`                                       |
+|   | ZONE                     | sensor.motion.zone                    |      | boolean | -  |     | x     | `/^sensor\.motion\.zone$/`                                 |
+|   | DOORBELL                 | button.press.doorbell                 |      | boolean | -  |     |       | `/^button\.press\.doorbell$/`                              |
+|   | SNAPSHOT                 | button.camera.snapshot                |      | boolean | W  |     |       | `/^button\.camera\.snapshot$/`                             |
+|   | UNREACH                  | indicator.maintenance.unreach         |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`                   |
+|   | LOWBAT                   | indicator.maintenance.lowbat          |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/`          |
+|   | MAINTAIN                 | indicator.maintenance                 |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                               |
+|   | ERROR                    | indicator.error                       |      |         |    | X   |       | `/^indicator\.error$/`                                     |
+|   | BATTERY                  | value.battery                         | %    | number  | -  |     |       | `/^value\.battery$/`                                       |
+|   | RSSI                     | value.rssi                            | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                          |
 
 
 ### Chart [chart]
@@ -326,7 +356,7 @@ Light with CIE (International Commission on Illumination) color space (XY).
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -388,7 +418,7 @@ Light, where the color is set by color temperature (normally from 2700°K (warm-
 |   | EFFECT          | level.effect                  |      | number/string | W  |     |       | `/^level\.effect$/`                                |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -415,7 +445,7 @@ Dimmer, that is controlled by state (normally from 0 to 100 %, but it could be a
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  | E    |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  | E    |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |      |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |      |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |      |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |      |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |      |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |      |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -450,7 +480,7 @@ Device that only measures electricity: power, current, voltage, consumption or f
 
 | R             | Name           | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                              |
 |---------------|----------------|-------------------------------|------|---------|----|-----|-------|----------------------------------------------------|
-| 1:electricity | ELECTRIC_POWER | value.power                   | W    | number  | -  |     |       | `/^value\.power$/`                                 |
+| 1:electricity | ELECTRIC_POWER | value.power                   | W    | number  | -  |     |       | `/^value\.power(\.active)?$/`                      |
 | 1:electricity | CURRENT        | value.current                 | mA   | number  | -  |     |       | `/^value\.current$/`                               |
 | 1:electricity | VOLTAGE        | value.voltage                 | V    | number  | -  |     |       | `/^value\.voltage$/`                               |
 | 1:electricity | CONSUMPTION    | value.energy.consumed         | Wh   | number  | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -477,7 +507,7 @@ Fan controlled by a speed mode. Could optionally have a continuous speed level, 
 |   | SWING             | switch.mode.swing             |      | boolean        | W  |     |       | `/swing$/`                                         |
 |   | AIRFLOW_DIRECTION | level.mode.airflow            |      | number         | W  |     |       | `/^level\.mode\.airflow$/`                         |
 |   | ON_TIME           | level.timer.off               | s    | number         | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER    | value.power                   | W    | number         | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER    | value.power                   | W    | number         | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT           | value.current                 | mA   | number         | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE           | value.voltage                 | V    | number         | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION       | value.energy.consumed         | Wh   | number         | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -592,7 +622,7 @@ HUE light from 0° to 360°.
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -695,7 +725,7 @@ Light with only ON/OFF options. Could have information about current, amperage, 
 |   | ON_ACTUAL      | sensor.light                  |      | boolean       | -  | E    |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | EFFECT         | level.effect                  |      | number/string | W  |      |     |       | `/^level\.effect$/`                                |
 |   | ON_TIME        | level.timer.off               | s    | number        | W  |      |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER | value.power                   | W    | number        | -  |      |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER | value.power                   | W    | number        | -  |      |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT        | value.current                 | mA   | number        | -  |      |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE        | value.voltage                 | V    | number        | -  |      |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION    | value.energy.consumed         | Wh   | number        | -  |      |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -775,11 +805,15 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | STOP          | button.stop                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.stop(\..*)?$/`                |
 |   | NEXT          | button.next                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.next(\..*)?$/`                |
 |   | PREV          | button.prev                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.prev(\..*)?$/`                |
+|   | FORWARD       | button.forward                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.forward(\..*)?$/`             |
+|   | REWIND        | button.reverse                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.reverse(\..*)?$/`             |
 |   | SHUFFLE       | media.mode.shuffle            |      | boolean        | W  |     |     |     |       | `/^media\.mode\.shuffle(\..*)?$/`                 |
 |   | REPEAT        | media.mode.repeat             |      | number         | W  |     |     |     |       | `/^media\.mode\.repeat(\..*)?$/`                  |
 |   | ARTIST        | media.artist                  |      | string         | -  |     |     |     |       | `/^media\.artist(\..*)?$/`                        |
 |   | ALBUM         | media.album                   |      | string         | -  |     |     |     |       | `/^media\.album(\..*)?$/`                         |
 |   | TITLE         | media.title                   |      | string         | -  |     |     |     |       | `/^media\.title(\..*)?$/`                         |
+|   | GENRE         | media.genre                   |      | string         | -  |     |     |     |       | `/^media\.genre$/`                                |
+|   | POWER         | switch.power                  |      | boolean        | W  |     |     |     |       | `/^switch\.power$/`                               |
 |   | COVER         | media.cover                   |      | string         | -  |     |     |     |       | `/^media\.cover(\.big)?$/`                        |
 |   | COVER         |                               |      | string         | -  |     |     |     |       | `/^media\.cover(\..*)$/`                          |
 |   | DURATION      | media.duration                | sec  | number         | -  |     |     |     |       | `/^media\.duration(\..*)?$/`                      |
@@ -801,6 +835,20 @@ Lock. Could be opened (true), closed (false) or opened completely by `OPEN` stat
 |   | ERROR         | indicator.error               |      |                |    |     |     | X   |       | `/^indicator\.error$/`                            |
 |   | BATTERY       | value.battery                 | %    | number         | -  |     |     |     |       | `/^value\.battery$/`                              |
 |   | RSSI          | value.rssi                    | dBm  | number         | -  |     |     |     |       | `/^value\.rssi$/`                                 |
+
+
+### Mode select [modeSelect]
+
+Selection of one mode from a list defined by the device. The valid modes come only from `common.states` (the numbers could have gaps, so no `min`/`max`). Consumers must read the list from the object.
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                    |
+|---|----------|-------------------------------|------|---------|----|-----|-------|------------------------------------------|
+| * | SET      | level.mode.custom             |      | number  | W  |     |       | `/^level\.mode\.custom$/`                |
+|   | ACTUAL   | value.mode.custom             |      | number  | -  |     |       | `/^value\.mode\.custom$/`                |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`             |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                   |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                        |
 
 
 ### Motion sensor [motion]
@@ -826,6 +874,22 @@ Same as slider, but from 0 to 100%
 | * | SET      | level                         | %    | number  | W  |     |       | `/^level(\..*)?$/`                                |
 |   | ACTUAL   | value                         | %    | number  | -  |     |       | `/^value(\..*)?$/`                                |
 |   | WORKING  | indicator.working             |      |         |    | X   |       | `/^indicator\.working$/`                          |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
+|   | LOWBAT   | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
+|   | BATTERY  | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
+
+
+### Presence sensor [presence]
+
+Presence detected (true) or not (false). Unlike a motion sensor it stays true while someone is there, even without moving, e.g. a mmWave radar sensor or a person at home.
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
+|---|----------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
+| * | ACTUAL   | sensor.presence               |      | boolean |    |     |       | `/^sensor\.presence$/`                            |
+|   | SECOND   | value.brightness              | lux  | number  |    |     |       | `/brightness$/`                                   |
 |   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
 |   | LOWBAT   | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
 |   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
@@ -861,7 +925,7 @@ Pump that can be switched on and off. Could optionally report its level, tempera
 |   | TEMPERATURE    | value.temperature             | °C   | number         | -  |     |       | `/temperature(\..*)?$/`                            |
 |   | PRESSURE       | value.pressure                | mbar | number         | -  |     |       | `/^value\.pressure$/`                              |
 |   | FLOW           | value.flow                    | m³/h | number         | -  |     |       | `/^value\.flow$/`                                  |
-|   | ELECTRIC_POWER | value.power                   | W    | number         | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER | value.power                   | W    | number         | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT        | value.current                 | mA   | number         | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE        | value.voltage                 | V    | number         | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION    | value.energy.consumed         | Wh   | number         | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -893,7 +957,7 @@ R,G,B(,W) Light with different states for every color. The value is from 0 to 25
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -922,7 +986,7 @@ RGB light with one state of color. Could be HEX #RRGGBB, or rgb(0-255,0-255,0-25
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -951,7 +1015,7 @@ RGBW light with one state of color. Could be HEX #RRGGBBWW, or rgba(0-255,0-255,
 |   | ON_ACTUAL       | sensor.light                  |      | boolean       | -  |     |       | `/^(state｜switch｜sensor)\.light$｜^switch$/`        |
 |   | TRANSITION_TIME | time.span                     | ms   | number        | W  |     |       | `/^time\.(span｜interval)$/`                        |
 |   | ON_TIME         | level.timer.off               | s    | number        | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER  | value.power                   | W    | number        | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT         | value.current                 | mA   | number        | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE         | value.voltage                 | V    | number        | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION     | value.energy.consumed         | Wh   | number        | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -976,7 +1040,7 @@ Several devices of this type can be in one channel: one for every state of the r
 | * | SET            | switch                        |      | boolean | W  |     |       | `/^switch(\.active)?$｜^state$/`                    |
 |   | ACTUAL         | sensor.switch                 |      | boolean | -  |     |       | `/^state\.active$｜^sensor\.switch$/`               |
 |   | ON_TIME        | level.timer.off               | s    | number  | W  |     |       | `/^level\.timer\.off$/`                            |
-|   | ELECTRIC_POWER | value.power                   | W    | number  | -  |     |       | `/^value\.power$/`                                 |
+|   | ELECTRIC_POWER | value.power                   | W    | number  | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |   | CURRENT        | value.current                 | mA   | number  | -  |     |       | `/^value\.current$/`                               |
 |   | VOLTAGE        | value.voltage                 | V    | number  | -  |     |       | `/^value\.voltage$/`                               |
 |   | CONSUMPTION    | value.energy.consumed         | Wh   | number  | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -1023,7 +1087,7 @@ Thermostat to be controlled by the desired temperature. Could have mode.
 |            | VALVE          | value.valve                   | %    | number         |    |     |       | `/^(value｜level)\.valve$/`                         |
 |            | WORKING_MODE   | value.mode.thermostat         |      | number/string  | -  |     |       | `/^value\.mode\.thermostat$/`                      |
 |            | WINDOW         | sensor.window                 |      | boolean        | -  |     |       | `/^(state｜sensor)\.window$/`                       |
-|            | ELECTRIC_POWER | value.power                   | W    | number         | -  |     |       | `/^value\.power$/`                                 |
+|            | ELECTRIC_POWER | value.power                   | W    | number         | -  |     |       | `/^value\.power(\.active)?$/`                      |
 |            | CURRENT        | value.current                 | mA   | number         | -  |     |       | `/^value\.current$/`                               |
 |            | VOLTAGE        | value.voltage                 | V    | number         | -  |     |       | `/^value\.voltage$/`                               |
 |            | CONSUMPTION    | value.energy.consumed         | Wh   | number         | -  |     |       | `/^value\.(energy\.consumed｜power\.consumption)$/` |
@@ -1056,6 +1120,8 @@ TV switched on and off and controlled with the keys of a remote control (`media.
 |   | STOP          | button.stop                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.stop(\..*)?$/`       |
 |   | NEXT          | button.next                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.next(\..*)?$/`       |
 |   | PREV          | button.prev                   |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.prev(\..*)?$/`       |
+|   | FORWARD       | button.forward                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.forward(\..*)?$/`    |
+|   | REWIND        | button.reverse                |      | boolean        | W  |     |     |     |       | `/^(button｜action)\.reverse(\..*)?$/`    |
 |   | INPUT         | media.input                   |      | string         | W  |     |     |     |       | `/^media\.input$/`                       |
 |   | APP           | media.app                     |      | string         | W  |     |     |     |       | `/^media\.app$/`                         |
 |   | ART_MODE      | switch.mode.art               |      | boolean        | W  |     |     |     |       | `/^switch\.mode\.art$/`                  |

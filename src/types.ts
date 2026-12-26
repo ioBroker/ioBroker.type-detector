@@ -55,8 +55,10 @@ export type PatternName =
     | 'locationOne'
     | 'lock'
     | 'mediaPlayer'
+    | 'modeSelect'
     | 'motion'
     | 'percentage'
+    | 'presence'
     | 'pump'
     | 'rgb'
     | 'rgbSingle'
@@ -113,8 +115,10 @@ export enum Types {
     locationOne = 'locationOne',
     lock = 'lock',
     media = 'media',
+    modeSelect = 'modeSelect',
     motion = 'motion',
     percentage = 'percentage',
+    presence = 'presence',
     pump = 'pump',
     rgb = 'rgb',
     rgbSingle = 'rgbSingle',
