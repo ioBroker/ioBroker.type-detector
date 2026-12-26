@@ -1190,6 +1190,136 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must keep the values with a role of their own that lost a slot available`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // e.g. the light channel of a Shelly dimmer: the percentage takes the progress of the calibration as ACTUAL,
+        // its role regex matches the power and the temperature as well
+        const objects = {
+            'shelly.0.Light0': { common: { name: 'Light' }, type: 'channel' },
+            'shelly.0.Light0.Brightness': {
+                common: {
+                    name: 'Brightness',
+                    type: 'number',
+                    role: 'level.brightness',
+                    unit: '%',
+                    read: true,
+                    write: true,
+                },
+                type: 'state',
+            },
+            'shelly.0.Light0.CalibrationProgress': value('value', '%'),
+            'shelly.0.Light0.Power': value('value.power', 'W'),
+            'shelly.0.Light0.Temperature': value('value.temperature', '°C'),
+        };
+
+        const controls = detect(objects, { id: 'shelly.0.Light0' }).filter(control => control.type !== Types.info);
+        const percentage = controls.find(control => control.type === Types.percentage);
+        expect(!!percentage, `Expected a percentage but found ${controls.map(control => control.type).join(', ')}`);
+        validate(percentage, Types.percentage, {
+            SET: 'shelly.0.Light0.Brightness',
+            ACTUAL: 'shelly.0.Light0.CalibrationProgress',
+        });
+        const temperature = controls.find(control => control.type === Types.temperature);
+        expect(!!temperature, `Expected a temperature but found ${controls.map(control => control.type).join(', ')}`);
+        validate(temperature, Types.temperature, { ACTUAL: 'shelly.0.Light0.Temperature' });
+        expect(
+            controls.some(control => control.states.some(state => state.id === 'shelly.0.Light0.Power')),
+            'The power must be offered by a control',
+        );
+
+        done();
+    });
+
+    // The channels and devices of the test fixtures that offer more values since a state that lost a slot stays available
+    // if it has a role of its own. "types" are all controls in their order (without info), "controls" are the ones
+    // that are new or have new states, with all their states.
+    const HM_BLIND = 'hm-rpc.1.00AAABBBA74CCC';
+    const HM_DIMMER = 'hm-rpc.1.00123456789077';
+    const SHELLY = 'shelly.0.SHDM-2#081234567896#1';
+    const FORECAST = 'weatherunderground.0.forecast';
+    [
+        {
+            title: 'the temperature and the voltage of a Homematic blind actuator',
+            file: './blinds.json',
+            id: HM_BLIND,
+            types: ['blind', 'percentage', 'button', 'button', 'temperature', 'electricity'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_BLIND}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+                electricity: {
+                    VOLTAGE: `${HM_BLIND}.0.OPERATING_VOLTAGE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the temperature of a Homematic dimmer',
+            file: './hm-rpc.dimmer.json',
+            id: HM_DIMMER,
+            types: ['dimmer', 'percentage', 'temperature'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_DIMMER}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_DIMMER}.0.RSSI_PEER`,
+                    UNREACH: `${HM_DIMMER}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the power, the energy and the temperature of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: SHELLY,
+            types: ['socket', 'location', 'percentage', 'button', 'temperature', 'illuminance'],
+            controls: {
+                socket: {
+                    SET: `${SHELLY}.lights.Switch`,
+                    ELECTRIC_POWER: `${SHELLY}.lights.Power`,
+                    CONSUMPTION: `${SHELLY}.lights.Energy`,
+                },
+                temperature: { ACTUAL: `${SHELLY}.temperatureC` },
+            },
+        },
+        {
+            title: 'the power in the light channel of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: `${SHELLY}.lights`,
+            types: ['percentage', 'socket', 'illuminance'],
+            controls: {
+                socket: { SET: `${SHELLY}.lights.Switch`, ELECTRIC_POWER: `${SHELLY}.lights.Power` },
+            },
+        },
+        {
+            title: 'the current humidity of a weather forecast',
+            file: './weather_weatherunderground.json',
+            id: FORECAST,
+            types: ['weatherForecast', 'location', 'humidity'],
+            controls: { humidity: { ACTUAL: `${FORECAST}.current.relativeHumidity` } },
+        },
+    ].forEach(({ title, file, id, types, controls: expected }) =>
+        it(`${name} Must offer ${title}`, done => {
+            const controls = detect(file, { id }).filter(control => control.type !== Types.info);
+            const found = controls.map(control => control.type).join(', ');
+            expect(found === types.join(', '), `Expected ${types.join(', ')} but found ${found}`);
+
+            for (const [type, states] of Object.entries(expected)) {
+                validate(
+                    controls.find(control => control.type === type),
+                    type,
+                    states,
+                );
+            }
+
+            done();
+        }),
+    );
+
     // Many adapters use only the first control, or the first one of a type. The expected IDs of the next two tests are those
     // that the type-detector returned when it still gave only one control per kind, so they must never change.
     const sensorsOfOneKind = () => {
