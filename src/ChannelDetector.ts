@@ -300,6 +300,10 @@ export class ChannelDetector {
                 }
 
                 let mapped = false;
+                // the decision between this state and the mapped one was made by the unit: the same value twice
+                let decidedByUnit = false;
+                // the slot this state lost to a better candidate
+                let lostSlot: DetectorState | undefined;
 
                 // map the detected ID to the relevant state in result - if allowed
                 if (!result.states.find(({ id }) => id === stateId)) {
@@ -336,8 +340,10 @@ export class ChannelDetector {
                                     if (stateIdUnit !== existingIdUnit) {
                                         if (stateIdUnit === defaultUnit) {
                                             useThisMapping = true;
+                                            decidedByUnit = true;
                                         } else if (existingIdUnit === defaultUnit) {
                                             useThisMapping = false;
+                                            decidedByUnit = true;
                                         }
                                     }
                                 }
@@ -382,6 +388,7 @@ export class ChannelDetector {
 
                                 // We ignore the found mapping, because it's better than the current one
                                 if (!useThisMapping) {
+                                    lostSlot = checkState;
                                     break;
                                 }
                             }
@@ -397,7 +404,12 @@ export class ChannelDetector {
                                         usedInCurrentDevice.splice(u, 1);
                                     }
                                 }
-                                context.rejectedInCurrentDevice.push(displacedId);
+                                if (decidedByUnit) {
+                                    context.duplicatesInCurrentDevice.push(displacedId);
+                                } else {
+                                    context.rejectedInCurrentDevice.push(displacedId);
+                                    context.lostSlots.set(displacedId, checkState);
+                                }
                             }
                             break;
                         }
@@ -410,7 +422,14 @@ export class ChannelDetector {
                     // Only when another candidate took the slot. Without `found` the slot is unfillable for this
                     // state definition (a second definition of the same name), and the state stays free as before.
                     if (found && !state.indicator) {
-                        context.rejectedInCurrentDevice.push(stateId);
+                        if (decidedByUnit) {
+                            context.duplicatesInCurrentDevice.push(stateId);
+                        } else {
+                            context.rejectedInCurrentDevice.push(stateId);
+                            if (lostSlot) {
+                                context.lostSlots.set(stateId, lostSlot);
+                            }
+                        }
                     }
                 } else {
                     found = true;
@@ -652,6 +671,64 @@ export class ChannelDetector {
         return typeList;
     }
 
+    /**
+     * Whether a pattern that matches again in the same channel found a further value of the same kind, e.g. one more
+     * temperature sensor: exactly one new state, which is read-only. With more states, the type-detector cannot tell
+     * which of them belong together (e.g. the power of one phase and the current of another), and a writable state
+     * would be a further control (e.g. a configuration switch as a socket).
+     */
+    private static isFurtherValue(context: MatchedDetectorContext, options: DetectOptions): boolean {
+        const values = ChannelDetector.valuesOf(context);
+        return (
+            values.length === 1 &&
+            !context.objects[values[0].id]?.common?.write &&
+            // the same kind of value, not a weaker candidate for the value already detected (e.g. role "state")
+            options._repeatValues?.[values[0].name] === ChannelDetector.kindOf(context.objects, values[0].id)
+        );
+    }
+
+    /** The states of a match that hold its values: not the indicators and not the states every control may show */
+    private static valuesOf(context: MatchedDetectorContext): DetectorState[] {
+        return context.result.states.filter(state => state.id && !state.indicator && !state.notSingle);
+    }
+
+    /** Role, unit and writability: a read-only state in the slot of a writable one is no further control of the kind */
+    private static kindOf(objects: Record<string, ioBroker.Object>, id: string): string {
+        const common = objects[id]?.common;
+        return `${common?.role ?? ''}|${common?.unit ?? ''}|${!!common?.write}`;
+    }
+
+    /**
+     * The states that lost a slot of the matched pattern and belong to its device, so that they do not become devices
+     * of their own: a state with a generic role (e.g. a boolean with role "state" next to a "sensor.window") and the
+     * same value once more (the role of the state in the slot). A state with a specific role of its own is another
+     * value of the channel, e.g. "value.power" that lost the slot ACTUAL of a percentage to a "value" in %, and stays
+     * available to the other device types.
+     */
+    private static losersOfDevice(context: MatchedDetectorContext): string[] {
+        return context.rejectedInCurrentDevice.filter(id => {
+            const role = context.objects[id]?.common?.role ?? '';
+            const winnerId = context.lostSlots.get(id)?.id;
+            if (!winnerId || ChannelDetector.isGenericRole(role)) {
+                return true;
+            }
+            return role === (context.objects[winnerId]?.common?.role ?? '');
+        });
+    }
+
+    /** A role that tells nothing about the value: empty, of one level only (e.g. "value") or below "state" */
+    private static isGenericRole(role: string): boolean {
+        return !role.includes('.') || role.startsWith('state.');
+    }
+
+    /** Ends trying the last matched pattern again: the states that lost one of its slots belong to its devices */
+    private static endRepetition(options: DetectOptions, usedIds: string[]): void {
+        options._pendingIds?.forEach(id => !usedIds.includes(id) && usedIds.push(id));
+        delete options._pendingIds;
+        delete options._repeatPattern;
+        delete options._repeatValues;
+    }
+
     private _detectNext(options: DetectOptions): PatternControl | null {
         const {
             objects,
@@ -700,6 +777,8 @@ export class ChannelDetector {
             pattern: 'unknown',
             usedInCurrentDevice: [],
             rejectedInCurrentDevice: [],
+            lostSlots: new Map(),
+            duplicatesInCurrentDevice: [],
             state: {} as InternalDetectorState,
             ignoreEnums: !!options.ignoreEnums,
             sortedKeys: _keysOptional!,
@@ -714,12 +793,19 @@ export class ChannelDetector {
             }
             options._checkedPatterns.push(pattern);
 
+            const repeating = options._repeatPattern === pattern;
+            if (!repeating) {
+                ChannelDetector.endRepetition(options, usedIds);
+            }
+
             // reset the result
             delete context.result;
 
             context.pattern = pattern;
             context.usedInCurrentDevice = [];
             context.rejectedInCurrentDevice = [];
+            context.lostSlots = new Map();
+            context.duplicatesInCurrentDevice = [];
 
             const untestedPerGroup = new Map<string, number>();
             for (const state of patterns[pattern].states) {
@@ -757,13 +843,40 @@ export class ChannelDetector {
                 }
             }
 
-            if (!ChannelDetector.allRequiredStatesFound(context)) {
+            if (
+                !ChannelDetector.allRequiredStatesFound(context) ||
+                (repeating && !ChannelDetector.isFurtherValue(context, options))
+            ) {
+                if (repeating) {
+                    ChannelDetector.endRepetition(options, usedIds);
+                }
                 continue;
             }
 
             // Store all used IDs in the array
             context.usedInCurrentDevice.forEach(id => usedIds.push(id));
-            context.rejectedInCurrentDevice.forEach(id => !usedIds.includes(id) && usedIds.push(id));
+            // The same value in another unit belongs to this device and must not become a device of its own
+            context.duplicatesInCurrentDevice.forEach(id => !usedIds.includes(id) && usedIds.push(id));
+
+            if (!detectAllPossibleDevices && patterns[pattern].type !== Types.info) {
+                // A channel can hold further values of the same kind, e.g. the temperatures of several sensors, so
+                // the pattern is tried once more. The states that lost a slot stay available to it until then.
+                const pending = (options._pendingIds || []).filter(id => !usedIds.includes(id));
+                ChannelDetector.losersOfDevice(context).forEach(
+                    id => !usedIds.includes(id) && !pending.includes(id) && pending.push(id),
+                );
+                options._pendingIds = pending;
+                options._repeatPattern = pattern;
+                if (!repeating) {
+                    options._repeatValues = {};
+                    for (const value of ChannelDetector.valuesOf(context)) {
+                        options._repeatValues[value.name] = ChannelDetector.kindOf(objects, value.id);
+                    }
+                }
+                options._checkedPatterns.splice(options._checkedPatterns.indexOf(pattern), 1);
+            } else {
+                ChannelDetector.losersOfDevice(context).forEach(id => !usedIds.includes(id) && usedIds.push(id));
+            }
 
             let deviceStates: string[];
 
@@ -902,6 +1015,7 @@ export class ChannelDetector {
                 options._usedIdsOptional = [];
             }
         }
+        ChannelDetector.endRepetition(options, options._usedIdsOptional || []);
 
         // We must place the devices which have initial ID on required place on the first places
         // Then the controls with maximal amount of matched states

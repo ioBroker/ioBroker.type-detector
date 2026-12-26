@@ -1103,6 +1103,277 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must detect every sensor of the same kind in one channel`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // e.g. the add-on of a Shelly with three temperature sensors, each also reported in °F
+        const objects = {
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.humidity100': value('value.humidity', '%'),
+            'shelly.0.Ext.temperature100C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature100F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature101C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature101F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature102C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature102F': value('value.temperature', '°F'),
+        };
+
+        const controls = detect(objects, { id: 'shelly.0.Ext' });
+        const temperatures = controls.filter(control => control.type === Types.temperature);
+        const actual = temperatures.map(control => control.states.find(state => state.name === 'ACTUAL').id).sort();
+        expect(
+            JSON.stringify(actual) ===
+                JSON.stringify([
+                    'shelly.0.Ext.temperature100C',
+                    'shelly.0.Ext.temperature101C',
+                    'shelly.0.Ext.temperature102C',
+                ]),
+            `Expected the three sensors in °C, but found ${actual.join(', ')}`,
+        );
+        // the humidity belongs to one of them, the states in °F to none
+        const used = controls.flatMap(control => control.states.filter(state => state.id).map(state => state.id));
+        expect(
+            used.filter(id => id === 'shelly.0.Ext.humidity100').length === 1,
+            'The humidity must be used once',
+        );
+        expect(!used.some(id => id.endsWith('F')), 'A temperature in °F must not be offered');
+
+        done();
+    });
+
+    it(`${name} Must not mix the values of several phases into further controls`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        const objects = {
+            'shelly.0.EM0': { common: { name: '3-phase meter' }, type: 'channel' },
+            'shelly.0.EM0.ActivePowerA': value('value.power.active', 'W'),
+            'shelly.0.EM0.ActivePowerB': value('value.power.active', 'W'),
+            'shelly.0.EM0.CurrentA': value('value.current', 'A'),
+            'shelly.0.EM0.CurrentB': value('value.current', 'A'),
+            'shelly.0.EM0.VoltageA': value('value.voltage', 'V'),
+            'shelly.0.EM0.VoltageB': value('value.voltage', 'V'),
+        };
+
+        // a second control would take the power of one phase with the voltage of another
+        const controls = detect(objects, { id: 'shelly.0.EM0' }).filter(control => control.type !== Types.info);
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        expect(controls[0].type === Types.electricity, `Expected electricity but found ${controls[0].type}`);
+
+        done();
+    });
+
+    it(`${name} Must not make further blinds of read-only positions`, done => {
+        const position = (role, write) => ({
+            common: { name: role, type: 'number', role, unit: '%', min: 0, max: 100, read: true, write },
+            type: 'state',
+        });
+        // the favorite positions are settings, read-only, but with the role of the set position
+        const objects = {
+            'shelly.0.Cover0': { common: { name: 'Cover' }, type: 'channel' },
+            'shelly.0.Cover0.FavoritePos1': position('level.blind', false),
+            'shelly.0.Cover0.FavoritePos2': position('level.blind', false),
+            'shelly.0.Cover0.Position': position('value.blind', true),
+            'shelly.0.Cover0.TargetPosition': position('level.blind', true),
+        };
+
+        const blinds = detect(objects, { id: 'shelly.0.Cover0' }).filter(control => control.type === Types.blind);
+        expect(blinds.length === 1, `Expected a single blind but found ${blinds.length}`);
+        validate(blinds[0], Types.blind, {
+            SET: 'shelly.0.Cover0.TargetPosition',
+            ACTUAL: 'shelly.0.Cover0.Position',
+        });
+
+        done();
+    });
+
+    it(`${name} Must keep the values with a role of their own that lost a slot available`, done => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        // e.g. the light channel of a Shelly dimmer: the percentage takes the progress of the calibration as ACTUAL,
+        // its role regex matches the power and the temperature as well
+        const objects = {
+            'shelly.0.Light0': { common: { name: 'Light' }, type: 'channel' },
+            'shelly.0.Light0.Brightness': {
+                common: {
+                    name: 'Brightness',
+                    type: 'number',
+                    role: 'level.brightness',
+                    unit: '%',
+                    read: true,
+                    write: true,
+                },
+                type: 'state',
+            },
+            'shelly.0.Light0.CalibrationProgress': value('value', '%'),
+            'shelly.0.Light0.Power': value('value.power', 'W'),
+            'shelly.0.Light0.Temperature': value('value.temperature', '°C'),
+        };
+
+        const controls = detect(objects, { id: 'shelly.0.Light0' }).filter(control => control.type !== Types.info);
+        const percentage = controls.find(control => control.type === Types.percentage);
+        expect(!!percentage, `Expected a percentage but found ${controls.map(control => control.type).join(', ')}`);
+        validate(percentage, Types.percentage, {
+            SET: 'shelly.0.Light0.Brightness',
+            ACTUAL: 'shelly.0.Light0.CalibrationProgress',
+        });
+        const temperature = controls.find(control => control.type === Types.temperature);
+        expect(!!temperature, `Expected a temperature but found ${controls.map(control => control.type).join(', ')}`);
+        validate(temperature, Types.temperature, { ACTUAL: 'shelly.0.Light0.Temperature' });
+        expect(
+            controls.some(control => control.states.some(state => state.id === 'shelly.0.Light0.Power')),
+            'The power must be offered by a control',
+        );
+
+        done();
+    });
+
+    // The channels and devices of the test fixtures that offer more values since a state that lost a slot stays available
+    // if it has a role of its own. "types" are all controls in their order (without info), "controls" are the ones
+    // that are new or have new states, with all their states.
+    const HM_BLIND = 'hm-rpc.1.00AAABBBA74CCC';
+    const HM_DIMMER = 'hm-rpc.1.00123456789077';
+    const SHELLY = 'shelly.0.SHDM-2#081234567896#1';
+    const FORECAST = 'weatherunderground.0.forecast';
+    [
+        {
+            title: 'the temperature and the voltage of a Homematic blind actuator',
+            file: './blinds.json',
+            id: HM_BLIND,
+            types: ['blind', 'percentage', 'button', 'button', 'temperature', 'electricity'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_BLIND}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+                electricity: {
+                    VOLTAGE: `${HM_BLIND}.0.OPERATING_VOLTAGE`,
+                    RSSI: `${HM_BLIND}.0.RSSI_PEER`,
+                    UNREACH: `${HM_BLIND}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the temperature of a Homematic dimmer',
+            file: './hm-rpc.dimmer.json',
+            id: HM_DIMMER,
+            types: ['dimmer', 'percentage', 'temperature'],
+            controls: {
+                temperature: {
+                    ACTUAL: `${HM_DIMMER}.0.ACTUAL_TEMPERATURE`,
+                    RSSI: `${HM_DIMMER}.0.RSSI_PEER`,
+                    UNREACH: `${HM_DIMMER}.0.UNREACH`,
+                },
+            },
+        },
+        {
+            title: 'the power, the energy and the temperature of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: SHELLY,
+            types: ['socket', 'location', 'percentage', 'button', 'temperature', 'illuminance'],
+            controls: {
+                socket: {
+                    SET: `${SHELLY}.lights.Switch`,
+                    ELECTRIC_POWER: `${SHELLY}.lights.Power`,
+                    CONSUMPTION: `${SHELLY}.lights.Energy`,
+                },
+                temperature: { ACTUAL: `${SHELLY}.temperatureC` },
+            },
+        },
+        {
+            title: 'the power in the light channel of a Shelly dimmer',
+            file: './shelly-dimmer.json',
+            id: `${SHELLY}.lights`,
+            types: ['percentage', 'socket', 'illuminance'],
+            controls: {
+                socket: { SET: `${SHELLY}.lights.Switch`, ELECTRIC_POWER: `${SHELLY}.lights.Power` },
+            },
+        },
+        {
+            title: 'the current humidity of a weather forecast',
+            file: './weather_weatherunderground.json',
+            id: FORECAST,
+            types: ['weatherForecast', 'location', 'humidity'],
+            controls: { humidity: { ACTUAL: `${FORECAST}.current.relativeHumidity` } },
+        },
+    ].forEach(({ title, file, id, types, controls: expected }) =>
+        it(`${name} Must offer ${title}`, done => {
+            const controls = detect(file, { id }).filter(control => control.type !== Types.info);
+            const found = controls.map(control => control.type).join(', ');
+            expect(found === types.join(', '), `Expected ${types.join(', ')} but found ${found}`);
+
+            for (const [type, states] of Object.entries(expected)) {
+                validate(
+                    controls.find(control => control.type === type),
+                    type,
+                    states,
+                );
+            }
+
+            done();
+        }),
+    );
+
+    // Many adapters use only the first control, or the first one of a type. The expected IDs of the next two tests are those
+    // that the type-detector returned when it still gave only one control per kind, so they must never change.
+    const sensorsOfOneKind = () => {
+        const value = (role, unit) => ({
+            common: { name: role, type: 'number', role, unit, read: true, write: false },
+            type: 'state',
+        });
+        return {
+            'shelly.0.Ext': { common: { name: 'Add-on' }, type: 'channel' },
+            'shelly.0.Ext.humidity100': value('value.humidity', '%'),
+            'shelly.0.Ext.temperature100C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature100F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature101C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature101F': value('value.temperature', '°F'),
+            'shelly.0.Ext.temperature102C': value('value.temperature', '°C'),
+            'shelly.0.Ext.temperature102F': value('value.temperature', '°F'),
+        };
+    };
+
+    it(`${name} Must list the control first that was the only one before (Shelly add-on)`, done => {
+        for (const options of [{}, { allowedTypes: [Types.temperature] }]) {
+            const controls = detect(sensorsOfOneKind(), { id: 'shelly.0.Ext', ...options });
+            validate(controls[0], Types.temperature, {
+                ACTUAL: 'shelly.0.Ext.temperature102C',
+                SECOND: 'shelly.0.Ext.humidity100',
+            });
+        }
+
+        done();
+    });
+
+    it(`${name} Must list the controls first that were the only ones before (Homematic blind actuator)`, done => {
+        const controls = detect('./blinds.json', { id: 'hm-rpc.1.00AAABBBA74CCC' });
+
+        expect(controls[0].type === Types.blind, `Expected blind first, but found ${controls[0].type}`);
+        expectStateToHaveId(controls[0].states, 'SET', 'hm-rpc.1.00AAABBBA74CCC.4.LEVEL');
+        expect(controls[1].type === Types.percentage, `Expected percentage second, but found ${controls[1].type}`);
+        const button = controls.find(control => control.type === Types.button);
+        expectStateToHaveId(button.states, 'SET', 'hm-rpc.1.00AAABBBA74CCC.2.PRESS_SHORT');
+
+        done();
+    });
+
+    it(`${name} Must list the sensor first that was asked for with detectParent`, done => {
+        // Before, only the control of temperature102C was found, whichever of the sensors was asked for
+        for (const sensor of ['temperature100C', 'temperature101C', 'temperature102C']) {
+            const controls = detect(sensorsOfOneKind(), { id: `shelly.0.Ext.${sensor}`, detectParent: true });
+            expect(controls[0].type === Types.temperature, `Expected temperature but found ${controls[0].type}`);
+            expectStateToHaveId(controls[0].states, 'ACTUAL', `shelly.0.Ext.${sensor}`);
+        }
+
+        done();
+    });
+
     it(`${name} Must detect an electricity meter that reports only one value`, done => {
         const objects = {
             'shelly.0.Energy': { common: { name: 'Energy' }, type: 'device' },
