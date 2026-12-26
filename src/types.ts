@@ -340,6 +340,8 @@ export interface RepeatedPattern {
     stem: string;
     /** The IDs that the required state of the pattern has already taken, one per device */
     usedIds: string[];
+    /** The detected devices in the order of detection. The first one is the device that any other pattern would give */
+    devices: PatternControl[];
 }
 
 export interface DetectorContext {

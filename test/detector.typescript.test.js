@@ -1156,7 +1156,8 @@ describe(`${name} Test Detector`, () => {
         const sockets = controls.filter(({ type }) => type === Types.socket);
 
         const relays = sockets.map(({ states }) => states.find(({ name }) => name === 'SET').id);
-        const expected = ['POWER', 'POWER1', 'POWER2', 'POWER3', 'POWER4'].map(r => `sonoff.0.DVES_000001.${r}`);
+        // POWER4 was the only relay detected before and stays the first one, the others follow in the order of their IDs
+        const expected = ['POWER4', 'POWER', 'POWER1', 'POWER2', 'POWER3'].map(r => `sonoff.0.DVES_000001.${r}`);
         expect(JSON.stringify(relays) === JSON.stringify(expected), `Unexpected sockets: ${relays.join(', ')}`);
 
         // The energy meter is shared by all relays and belongs to the first socket only
@@ -1208,8 +1209,65 @@ describe(`${name} Test Detector`, () => {
         const controls = detect(objects, { id: 'zigbee.0.DuoPlug' });
 
         expect(controls.length === 2, `Expected two controls but found ${controls.length}`);
-        validate(controls[0], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l1' }, true);
-        validate(controls[1], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l2' }, true);
+        validate(controls[0], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l2' }, true);
+        validate(controls[1], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l1' }, true);
+
+        done();
+    });
+
+    it(`${name} Must keep the relay detected before as the first socket`, done => {
+        // The first result of 6.4.0, which detected only one relay. Code that takes only the first result relies on it
+        const relay = (role = 'switch') => ({
+            common: { name: 'Relay', type: 'boolean', role, read: true, write: true },
+            type: 'state',
+        });
+        const cases = [
+            { roles: { POWER1: 'switch', POWER2: 'switch' }, first: 'POWER2', others: ['POWER1'] },
+            {
+                roles: { relay: 'switch', relay_1: 'switch', relay_2: 'switch', relay_10: 'switch' },
+                first: 'relay_2',
+                others: ['relay', 'relay_1', 'relay_10'],
+            },
+            // The better role wins over the order
+            {
+                roles: { state_l1: 'switch', state_l2: 'state', state_l3: 'state' },
+                first: 'state_l1',
+                others: ['state_l2', 'state_l3'],
+            },
+        ];
+
+        for (const { roles, first, others } of cases) {
+            const id = 'test.0.Strip';
+            const objects = { [id]: { common: { name: 'Power strip' }, type: 'device' } };
+            Object.entries(roles).forEach(([state, role]) => (objects[`${id}.${state}`] = relay(role)));
+
+            const relaysOf = options =>
+                new ChannelDetector()
+                    .detect({ objects, ...options })
+                    .filter(({ type }) => type === Types.socket)
+                    .map(({ states }) => states.find(({ name }) => name === 'SET').id.split('.').pop());
+
+            for (const detectAllPossibleDevices of [false, true]) {
+                const relays = relaysOf({ id, detectAllPossibleDevices });
+                expect(
+                    JSON.stringify(relays) === JSON.stringify([first, ...others]),
+                    `Unexpected sockets: ${relays.join(', ')}`,
+                );
+            }
+
+            // Detected from one relay, the socket of this relay comes first
+            for (const state of Object.keys(roles)) {
+                const [relay] = relaysOf({ id: `${id}.${state}` });
+                expect(relay === state, `Expected the socket of ${state} but found ${relay}`);
+
+                // With `detectParent` the given relay did not matter before, and it must not change the first result
+                const relays = relaysOf({ id: `${id}.${state}`, detectParent: true });
+                expect(
+                    JSON.stringify(relays) === JSON.stringify([first, ...others]),
+                    `Unexpected sockets with detectParent from ${state}: ${relays.join(', ')}`,
+                );
+            }
+        }
 
         done();
     });
@@ -1910,7 +1968,7 @@ describe(`${name} Test Detector`, () => {
             .filter(({ type }) => type === Types.socket)
             .map(({ states }) => states.find(({ name }) => name === 'SET').id.split('.').pop());
         expect(
-            JSON.stringify(relays) === JSON.stringify(['relay', 'relay_1', 'relay-2', 'relay10']),
+            JSON.stringify(relays) === JSON.stringify(['relay_1', 'relay', 'relay-2', 'relay10']),
             `Unexpected sockets: ${relays.join(', ')}`,
         );
 

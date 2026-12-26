@@ -131,7 +131,7 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 
 ## Several sockets in one channel
 
-A power strip or a device with several relays in one channel, e.g. Tasmota (adapter `sonoff`) with `POWER`, `POWER1` ... `POWERn`, is detected as one `socket` for every relay. `detect()` returns them in the order of their IDs: `POWER`, `POWER1`, `POWER2` ...
+A power strip or a device with several relays in one channel, e.g. Tasmota (adapter `sonoff`) with `POWER`, `POWER1` ... `POWERn`, is detected as one `socket` for every relay. The first one is the relay that was detected before this feature, so nothing changes for code that uses only the first result. The others follow in the order of their IDs, e.g. `POWER4`, `POWER`, `POWER1`, `POWER2`, `POWER3`. If the ID of a relay is given to `detect()`, the socket of this relay comes first, but not with `detectParent`: there the order does not depend on the given relay, as before.
 
 - Only writable boolean switches whose ID differs from the first socket only by a number at the end become further sockets, so a child lock or an LED switch beside the relays is not taken.
 - States shared by all relays, e.g. one energy meter, belong to the first socket only. Indicators like `UNREACH` or `RSSI` belong to every socket.
@@ -144,8 +144,9 @@ A power strip or a device with several relays in one channel, e.g. Tasmota (adap
 
 ## Changelog
 ### **WORK IN PROGRESS**
--   (@GermanBluefox) Changed: every relay of a power strip or of a multi-relay device in one channel is now detected as a `socket` of its own; before only one relay was detected and the others were lost, see [Several sockets in one channel](#several-sockets-in-one-channel)
+-   (@GermanBluefox) Changed: every relay of a power strip or of a multi-relay device in one channel is now detected as a `socket` of its own; before only one relay was detected and the others were lost. The relay detected before stays the first result, see [Several sockets in one channel](#several-sockets-in-one-channel)
 -   (@GermanBluefox) Fixed: `getPatterns()` returns `stateName` as a string like `role`, not as an empty object
+
 ### 6.4.0 (2026-12-25)
 -   (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
 -   (@GermanBluefox) Added: `value.power.active` is detected as `ELECTRIC_POWER`, as energy meters report the active power with this role next to the apparent and reactive power

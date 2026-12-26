@@ -638,9 +638,10 @@ export class ChannelDetector {
     }
 
     /**
-     * Decides which state takes the required state of a `repeatable` pattern, so that the devices come in the order
-     * of their IDs: `POWER`, `POWER1`, `POWER2` ... The other candidates are not blocked, so that the next run of the
-     * pattern takes them as further devices.
+     * Decides which state takes the required state of a `repeatable` pattern. The first device keeps the state that
+     * won the slot, as for every other pattern: consumers that use only the first device must not get another relay.
+     * The further devices come in the order of their IDs, e.g. `POWER4` and then `POWER`, `POWER1`, `POWER2` ...
+     * The other candidates are not blocked, so that the next run of the pattern takes them as further devices.
      */
     private _selectRepeatedState(context: MatchedDetectorContext, options: DetectOptions): void {
         const slot = context.result.states.find(state => state.required && state.id);
@@ -653,6 +654,7 @@ export class ChannelDetector {
         const repeat = (options._repeated[context.pattern] ||= {
             stem: ChannelDetector.getRepeatStem(winner),
             usedIds: [],
+            devices: [],
         });
 
         // Every state that could have taken the slot in this run
@@ -668,7 +670,7 @@ export class ChannelDetector {
             )
             .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 
-        const chosen = context.favorId && candidates.includes(context.favorId) ? context.favorId : candidates[0];
+        const chosen = repeat.usedIds.length ? candidates[0] : winner;
         if (chosen !== winner) {
             slot.id = chosen;
             const pos = context.usedInCurrentDevice.indexOf(winner);
@@ -680,6 +682,7 @@ export class ChannelDetector {
         // The other candidates stay free for the further devices of the pattern
         context.rejectedInCurrentDevice = context.rejectedInCurrentDevice.filter(id => !candidates.includes(id));
         repeat.usedIds.push(chosen);
+        repeat.devices.push(context.result);
     }
 
     private static cleanState(state: DetectorState, objects: Record<string, ioBroker.Object>): void {
@@ -978,7 +981,7 @@ export class ChannelDetector {
         options._checkedPatterns = [];
         options._repeated = {};
 
-        const result: PatternControl[] = [];
+        let result: PatternControl[] = [];
         let detected;
 
         while ((detected = this._detectNext(options))) {
@@ -986,6 +989,13 @@ export class ChannelDetector {
             if (options.detectAllPossibleDevices) {
                 options._usedIdsOptional = [];
             }
+        }
+
+        // The further devices of the `repeatable` patterns do not take part in the sorting: they must not come before
+        // a device that would be the first one without them
+        const repeated = Object.values(options._repeated).filter(({ devices }) => devices.length > 1);
+        for (const { devices } of repeated) {
+            result = result.filter(control => devices.indexOf(control) < 1);
         }
 
         // We must place the devices which have initial ID on required place on the first places
@@ -1016,6 +1026,11 @@ export class ChannelDetector {
             const bCount = b.states.filter(s => s.id).length;
             return bCount - aCount;
         });
+
+        // The further devices follow directly after the first one of their pattern
+        for (const { devices } of repeated) {
+            result.splice(result.indexOf(devices[0]) + 1, 0, ...devices.slice(1));
+        }
 
         this.cache[id] = result.length ? result : null;
 
