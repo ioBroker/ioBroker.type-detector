@@ -1033,7 +1033,7 @@ RGBW light with one state of color. Could be HEX #RRGGBBWW, or rgba(0-255,0-255,
 
 Socket with an ON/OFF option. Could have information about current, amperage, energy and power.
 
-Several devices of this type can be in one channel: one for every state of the required state whose ID differs only by a number at the end (e.g. `POWER`, `POWER1`, `POWER2`). The other states belong to the first device only.
+With the option `detectRepeatedDevices`, several devices of this type can be in one channel: one for every state of the required state whose ID differs only by a number at the end (e.g. `POWER`, `POWER1`, `POWER2`). The other states belong to the first device only.
 
 | R | Name           | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                              |
 |---|----------------|-------------------------------|------|---------|----|-----|-------|----------------------------------------------------|

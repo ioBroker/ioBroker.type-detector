@@ -787,8 +787,9 @@ export class ChannelDetector {
             if (options._checkedPatterns.includes(pattern)) {
                 continue;
             }
-            // A `repeatable` pattern is tested again after every match and is done only when it does not match
-            const repeatable = !!patterns[pattern].repeatable;
+            // With `detectRepeatedDevices` a `repeatable` pattern is tested again after every match and is done only when
+            // it does not match
+            const repeatable = !!options.detectRepeatedDevices && !!patterns[pattern].repeatable;
             if (!repeatable) {
                 options._checkedPatterns.push(pattern);
             }
@@ -926,6 +927,7 @@ export class ChannelDetector {
      *                  allowedTypes - array with names of device types that can be detected. Not listed device types will be ignored.
      *                  excludedTypes - array with names of device types that must be ignored. The listed device types will be ignored.
      *                  prioritizedTypes - List of Types to prioritize before the others.
+     *                  detectRepeatedDevices - If every relay of a device with several relays in one channel must be detected as a device of its own.
      */
     public detect(options: DetectOptions): PatternControl[] | null {
         const { objects, id, ignoreCache, detectAllPossibleDevices } = options;

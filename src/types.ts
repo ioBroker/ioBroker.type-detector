@@ -313,6 +313,13 @@ export interface DetectOptions {
     /** Look only in one level above. The flag will be ignored if detectParent is set */
     detectOnlyChannel?: boolean;
 
+    /**
+     * If true, every relay of a power strip or of a device with several relays in one channel is detected as a device
+     * of its own, e.g. one `socket` each for `POWER`, `POWER1` and `POWER2`. Without it only one of them is detected.
+     * All these devices have the same channel, so identify them by the ID of their required state (e.g. `SET`).
+     */
+    detectRepeatedDevices?: boolean;
+
     // Internally used info and caches
 
     /** For optimization, it is Object.keys(objects) */
@@ -373,7 +380,7 @@ export interface InternalPatternControl {
     type: Types;
     enumRequired?: boolean;
     /**
-     * The pattern may be detected several times in one channel, once for every state of its required state,
+     * With the option `detectRepeatedDevices` the pattern may be detected several times in one channel, once for every state of its required state,
      * e.g. one `socket` for each relay `POWER`, `POWER1` ... `POWERn` of a Tasmota device.
      * Only states whose ID differs from the first one by a number at the end make further devices, and all other
      * states of the pattern (e.g. a shared energy meter) belong to the first device only.
