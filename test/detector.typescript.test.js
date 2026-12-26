@@ -1150,6 +1150,183 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    it(`${name} Must detect only one relay of a multi-relay device without detectRepeatedDevices`, done => {
+        const controls = detect('./tasmota-multi-relay.json', { id: 'sonoff.0.DVES_000001' });
+        const sockets = controls.filter(({ type }) => type === Types.socket);
+
+        expect(sockets.length === 1, `Expected 1 socket but found ${sockets.length}`);
+        expectStateToHaveId(sockets[0].states, 'SET', 'sonoff.0.DVES_000001.POWER4');
+        expectStateToHaveId(sockets[0].states, 'CURRENT', 'sonoff.0.DVES_000001.ENERGY_Current');
+
+        done();
+    });
+
+    it(`${name} Must detect every relay of a multi-relay device as a socket of its own`, done => {
+        // A Tasmota device with five relays and one energy meter for all of them (ioBroker.devices issue #740)
+        const controls = detect('./tasmota-multi-relay.json', {
+            id: 'sonoff.0.DVES_000001',
+            detectRepeatedDevices: true,
+        });
+        const sockets = controls.filter(({ type }) => type === Types.socket);
+
+        const relays = sockets.map(({ states }) => states.find(({ name }) => name === 'SET').id);
+        // POWER4 was the only relay detected before and stays the first one, the others follow in the order of their IDs
+        const expected = ['POWER4', 'POWER', 'POWER1', 'POWER2', 'POWER3'].map(r => `sonoff.0.DVES_000001.${r}`);
+        expect(JSON.stringify(relays) === JSON.stringify(expected), `Unexpected sockets: ${relays.join(', ')}`);
+
+        // The energy meter is shared by all relays and belongs to the first socket only
+        expectStateToHaveId(sockets[0].states, 'CURRENT', 'sonoff.0.DVES_000001.ENERGY_Current');
+        expectStateToHaveId(sockets[0].states, 'VOLTAGE', 'sonoff.0.DVES_000001.ENERGY_Voltage');
+        for (const socket of sockets.slice(1)) {
+            expect(
+                !socket.states.some(({ name, id }) => id && ['CURRENT', 'VOLTAGE', 'CONSUMPTION'].includes(name)),
+                'The energy meter must belong to the first socket only',
+            );
+            // The signal strength is an indicator of the whole device and belongs to every socket
+            expectStateToHaveId(socket.states, 'RSSI', 'sonoff.0.DVES_000001.Wifi_Signal');
+        }
+
+        done();
+    });
+
+    it(`${name} Must end the sockets of a multi-relay device in every detection mode`, done => {
+        const objects = require('./tasmota-multi-relay.json');
+        // `detectAllPossibleDevices` forgets the used states after every device, so the sockets must still end
+        const controls = new ChannelDetector().detect({
+            objects,
+            id: 'sonoff.0.DVES_000001',
+            detectAllPossibleDevices: true,
+            detectRepeatedDevices: true,
+        });
+        const sockets = controls.filter(({ type }) => type === Types.socket);
+        expect(sockets.length === 5, `Expected 5 sockets but found ${sockets.length}`);
+
+        done();
+    });
+
+    it(`${name} Must make a socket only of the switches named like the first one`, done => {
+        const objects = {
+            'zigbee.0.DuoPlug': { common: { name: 'Duo plug' }, type: 'device' },
+            'zigbee.0.DuoPlug.child_lock': {
+                common: { name: 'Child lock', type: 'boolean', role: 'switch', read: true, write: true },
+                type: 'state',
+            },
+            'zigbee.0.DuoPlug.state_l1': {
+                common: { name: 'Outlet 1', type: 'boolean', role: 'switch', read: true, write: true },
+                type: 'state',
+            },
+            'zigbee.0.DuoPlug.state_l2': {
+                common: { name: 'Outlet 2', type: 'boolean', role: 'switch', read: true, write: true },
+                type: 'state',
+            },
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.DuoPlug', detectRepeatedDevices: true });
+
+        expect(controls.length === 2, `Expected two controls but found ${controls.length}`);
+        validate(controls[0], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l2' }, true);
+        validate(controls[1], Types.socket, { SET: 'zigbee.0.DuoPlug.state_l1' }, true);
+
+        done();
+    });
+
+    it(`${name} Must keep the relay detected before as the first socket`, done => {
+        // The first result is the relay that is detected without the option
+        const relay = (role = 'switch') => ({
+            common: { name: 'Relay', type: 'boolean', role, read: true, write: true },
+            type: 'state',
+        });
+        const cases = [
+            { roles: { POWER1: 'switch', POWER2: 'switch' }, first: 'POWER2', others: ['POWER1'] },
+            {
+                roles: { relay: 'switch', relay_1: 'switch', relay_2: 'switch', relay_10: 'switch' },
+                first: 'relay_2',
+                others: ['relay', 'relay_1', 'relay_10'],
+            },
+            // The better role wins over the order
+            {
+                roles: { state_l1: 'switch', state_l2: 'state', state_l3: 'state' },
+                first: 'state_l1',
+                others: ['state_l2', 'state_l3'],
+            },
+        ];
+
+        for (const { roles, first, others } of cases) {
+            const id = 'test.0.Strip';
+            const objects = { [id]: { common: { name: 'Power strip' }, type: 'device' } };
+            Object.entries(roles).forEach(([state, role]) => (objects[`${id}.${state}`] = relay(role)));
+
+            const relaysOf = options =>
+                new ChannelDetector()
+                    .detect({ objects, detectRepeatedDevices: true, ...options })
+                    .filter(({ type }) => type === Types.socket)
+                    .map(({ states }) => states.find(({ name }) => name === 'SET').id.split('.').pop());
+
+            for (const detectAllPossibleDevices of [false, true]) {
+                const relays = relaysOf({ id, detectAllPossibleDevices });
+                expect(
+                    JSON.stringify(relays) === JSON.stringify([first, ...others]),
+                    `Unexpected sockets: ${relays.join(', ')}`,
+                );
+            }
+
+            // Without the option only this relay is detected, in every mode
+            const single = { id, detectRepeatedDevices: false };
+            for (const options of [
+                {},
+                { detectAllPossibleDevices: true },
+                { detectOnlyChannel: true },
+                { id: `${id}.${first}`, detectParent: true },
+            ]) {
+                const relays = relaysOf({ ...single, ...options });
+                expect(
+                    JSON.stringify(relays) === JSON.stringify([first]),
+                    `Unexpected sockets without the option: ${relays.join(', ')}`,
+                );
+            }
+
+            // Detected from one relay, the socket of this relay comes first
+            for (const state of Object.keys(roles)) {
+                const [relay] = relaysOf({ id: `${id}.${state}` });
+                const own = relaysOf({ id: `${id}.${state}`, detectOnlyChannel: true, detectRepeatedDevices: false });
+                expect(own.join() === state, `Expected only the socket of ${state} but found ${own.join(', ')}`);
+                expect(relay === state, `Expected the socket of ${state} but found ${relay}`);
+
+                // With `detectParent` the given relay did not matter before, and it must not change the first result
+                const relays = relaysOf({ id: `${id}.${state}`, detectParent: true });
+                expect(
+                    JSON.stringify(relays) === JSON.stringify([first, ...others]),
+                    `Unexpected sockets with detectParent from ${state}: ${relays.join(', ')}`,
+                );
+            }
+        }
+
+        done();
+    });
+
+    it(`${name} Must detect a single socket beside another switch as before`, done => {
+        const objects = {
+            'zigbee.0.Plug5': { common: { name: 'Plug' }, type: 'device' },
+            'zigbee.0.Plug5.led': {
+                common: { name: 'LED', type: 'boolean', role: 'switch', read: true, write: true },
+                type: 'state',
+            },
+            'zigbee.0.Plug5.state_l1': {
+                common: { name: 'Outlet', type: 'boolean', role: 'switch', read: true, write: true },
+                type: 'state',
+            },
+        };
+
+        const controls = detect(objects, { id: 'zigbee.0.Plug5', detectRepeatedDevices: true });
+
+        expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+        validate(controls[0], Types.socket, {
+            SET: 'zigbee.0.Plug5.state_l1',
+        });
+
+        done();
+    });
+
     it(`${name} Must detect the valve and the running mode of a thermostat`, done => {
         const objects = {
             'matter.0.Trv': { common: { name: 'Radiator thermostat' }, type: 'device' },
@@ -1785,6 +1962,47 @@ describe(`${name} Test Detector`, () => {
             ELECTRIC_POWER: 'hp.0.HeatPump.power',
             CONSUMPTION: 'hp.0.HeatPump.energy',
         });
+
+        done();
+    });
+
+    it(`${name} Must return the ID regex of a state as a string in getPatterns()`, done => {
+        const patterns = ChannelDetector.getPatterns();
+
+        const ignore = patterns.mediaPlayer.states.find(state => state.name === 'IGNORE');
+        expect(
+            ignore.stateName === String.raw`/\.(paused|playerState)$/`,
+            `Unexpected stateName of IGNORE: ${JSON.stringify(ignore.stateName)}`,
+        );
+        // A state without an ID regex must not get a stateName
+        const set = patterns.socket.states.find(state => state.name === 'SET');
+        expect(!('stateName' in set), `Unexpected stateName of SET: ${JSON.stringify(set.stateName)}`);
+
+        done();
+    });
+
+    it(`${name} Must find the sockets of relays with a separator before the number`, done => {
+        const relay = name => ({
+            common: { name, type: 'boolean', role: 'switch', read: true, write: true },
+            type: 'state',
+        });
+        const objects = {
+            'test.0.Strip': { common: { name: 'Power strip' }, type: 'device' },
+            'test.0.Strip.relay': relay('Relay'),
+            'test.0.Strip.relay_1': relay('Relay 1'),
+            'test.0.Strip.relay-2': relay('Relay 2'),
+            'test.0.Strip.relay10': relay('Relay 10'),
+            'test.0.Strip.led_1': relay('LED'),
+        };
+
+        const controls = detect(objects, { id: 'test.0.Strip', detectRepeatedDevices: true });
+        const relays = controls
+            .filter(({ type }) => type === Types.socket)
+            .map(({ states }) => states.find(({ name }) => name === 'SET').id.split('.').pop());
+        expect(
+            JSON.stringify(relays) === JSON.stringify(['relay_1', 'relay', 'relay-2', 'relay10']),
+            `Unexpected sockets: ${relays.join(', ')}`,
+        );
 
         done();
     });

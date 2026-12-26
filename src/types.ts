@@ -255,9 +255,10 @@ export interface DetectorState extends InternalDetectorState {
     original?: InternalDetectorState;
     id: string;
 }
-export interface ExternalDetectorState extends Omit<InternalDetectorState, 'enums' | 'role'> {
+export interface ExternalDetectorState extends Omit<InternalDetectorState, 'enums' | 'role' | 'stateName'> {
     enums?: boolean;
     role?: string;
+    stateName?: string;
 }
 
 export interface DetectOptions {
@@ -312,6 +313,13 @@ export interface DetectOptions {
     /** Look only in one level above. The flag will be ignored if detectParent is set */
     detectOnlyChannel?: boolean;
 
+    /**
+     * If true, every relay of a power strip or of a device with several relays in one channel is detected as a device
+     * of its own, e.g. one `socket` each for `POWER`, `POWER1` and `POWER2`. Without it only one of them is detected.
+     * All these devices have the same channel, so identify them by the ID of their required state (e.g. `SET`).
+     */
+    detectRepeatedDevices?: boolean;
+
     // Internally used info and caches
 
     /** For optimization, it is Object.keys(objects) */
@@ -328,6 +336,19 @@ export interface DetectOptions {
 
     /** For optimization, internal list of patterns order to process */
     _patternList?: PatternName[];
+
+    /** Internal: the devices already detected by a `repeatable` pattern in this run, per pattern */
+    _repeated?: { [pattern: string]: RepeatedPattern };
+}
+
+/** Internal state of a `repeatable` pattern during one `detect()` run */
+export interface RepeatedPattern {
+    /** The last part of the ID of the first device without the number, e.g. `POWER` for `POWER1` */
+    stem: string;
+    /** The IDs that the required state of the pattern has already taken, one per device */
+    usedIds: string[];
+    /** The detected devices in the order of detection. The first one is the device that any other pattern would give */
+    devices: PatternControl[];
 }
 
 export interface DetectorContext {
@@ -346,6 +367,8 @@ export interface DetectorContext {
     sortedKeys: string[];
     favorId?: string;
     detectAllPossibleDevices?: boolean;
+    /** Set when a `repeatable` pattern is tested again after its first device */
+    repeat?: RepeatedPattern;
 }
 
 export interface MatchedDetectorContext extends Omit<DetectorContext, 'result'> {
@@ -356,17 +379,27 @@ export interface InternalPatternControl {
     states: InternalDetectorState[];
     type: Types;
     enumRequired?: boolean;
+    /**
+     * With the option `detectRepeatedDevices` the pattern may be detected several times in one channel, once for every state of its required state,
+     * e.g. one `socket` for each relay `POWER`, `POWER1` ... `POWERn` of a Tasmota device.
+     * Only states whose ID differs from the first one by a number at the end make further devices, and all other
+     * states of the pattern (e.g. a shared energy meter) belong to the first device only.
+     * The pattern must have exactly one `required` state.
+     */
+    repeatable?: boolean;
 }
 export interface PatternControl {
     states: DetectorState[];
     type: Types;
     enumRequired?: boolean;
+    repeatable?: boolean;
 }
 
 export interface ExternalPatternControl {
     states: ExternalDetectorState[];
     type: Types;
     enumRequired?: boolean;
+    repeatable?: boolean;
 }
 
 export type PatternLanguages = 'en' | 'de' | 'ru';

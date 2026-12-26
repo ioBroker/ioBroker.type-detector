@@ -354,6 +354,22 @@ export default class App extends Component<object, AppState> {
                                     <FormControlLabel
                                         control={
                                             <Checkbox
+                                                checked={!!this.state.options.detectRepeatedDevices}
+                                                onChange={e => {
+                                                    const options = {
+                                                        ...this.state.options,
+                                                        detectRepeatedDevices: e.target.checked,
+                                                    };
+                                                    window.localStorage.setItem('options', JSON.stringify(options));
+                                                    this.setState({ options }, () => this.detectControls());
+                                                }}
+                                            />
+                                        }
+                                        label="Detect Repeated Devices"
+                                    />
+                                    <FormControlLabel
+                                        control={
+                                            <Checkbox
                                                 checked={this.state.options.ignoreEnums}
                                                 onChange={e => {
                                                     const options = {
