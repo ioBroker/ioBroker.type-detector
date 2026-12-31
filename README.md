@@ -135,6 +135,9 @@ import { TV_KEYS, TV_APPS, TV_INPUTS } from '@iobroker/type-detector';
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+-   (@Garfonso) Added device type `rain` with the role `sensor.rain` for rain sensors
+
 ### 6.4.0 (2026-12-25)
 -   (@GermanBluefox) Added device type `presence` with the role `sensor.presence` for presence sensors (e.g. mmWave radar) and the presence of persons
 -   (@GermanBluefox) Added: `value.power.active` is detected as `ELECTRIC_POWER`, as energy meters report the active power with this role next to the apparent and reactive power

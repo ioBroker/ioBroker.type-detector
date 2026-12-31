@@ -4031,6 +4031,64 @@ describe(`${name} TV`, () => {
         done();
     });
 
+    it(`${name} Must detect a rain sensor with its indicators`, done => {
+        const objects = {
+            'hm-rpc.0.rain': { common: { name: 'Rain sensor' }, type: 'device' },
+            'hm-rpc.0.rain.raining': sensorState('Raining', 'sensor.rain'),
+            'hm-rpc.0.rain.unreach': sensorState('Unreachable', 'indicator.maintenance.unreach'),
+            'hm-rpc.0.rain.lowbat': sensorState('Low battery', 'indicator.maintenance.lowbat'),
+            'hm-rpc.0.rain.battery': sensorState('Battery', 'value.battery', 'number', '%'),
+        };
+
+        const controls = detect(objects, { id: 'hm-rpc.0.rain' });
+
+        validate(controls[0], Types.rain, {
+            ACTUAL: 'hm-rpc.0.rain.raining',
+            UNREACH: 'hm-rpc.0.rain.unreach',
+            LOWBAT: 'hm-rpc.0.rain.lowbat',
+            BATTERY: 'hm-rpc.0.rain.battery',
+        });
+
+        done();
+    });
+
+    for (const [func, label] of [
+        ['window', 'Fenster'],
+        ['door', 'Türen'],
+    ]) {
+        it(`${name} Must detect a rain sensor in the ${func} function as rain, not as a ${func}`, done => {
+            const objects = {
+                'hm-rpc.0.rain2': { common: { name: 'Rain sensor' }, type: 'channel' },
+                'hm-rpc.0.rain2.raining': sensorState('Raining', 'sensor.rain'),
+                [`enum.functions.${func}`]: {
+                    type: 'enum',
+                    common: { name: label, members: ['hm-rpc.0.rain2'] },
+                    native: {},
+                },
+            };
+
+            const controls = detect(objects, { id: 'hm-rpc.0.rain2' });
+
+            expect(controls.length === 1, `Expected a single control but found ${controls.length}`);
+            validate(controls[0], Types.rain, { ACTUAL: 'hm-rpc.0.rain2.raining' });
+
+            done();
+        });
+    }
+
+    it(`${name} Must not detect a numeric amount of rain as a rain sensor`, done => {
+        const objects = {
+            'hm-rpc.0.rain3': { common: { name: 'Rain gauge' }, type: 'channel' },
+            'hm-rpc.0.rain3.amount': sensorState('Amount', 'value.precipitation', 'number', 'mm'),
+        };
+
+        const controls = detect(objects, { id: 'hm-rpc.0.rain3' });
+
+        expect(!controls?.find(c => c.type === Types.rain), 'Rain must not be detected');
+
+        done();
+    });
+
     it('Must offer the fixed keys, apps and inputs as default states', done => {
         const tv = ChannelDetector.getPatterns().tv;
         const byName = name => tv.states.find(s => s.name === name);

@@ -60,6 +60,7 @@ export type PatternName =
     | 'percentage'
     | 'presence'
     | 'pump'
+    | 'rain'
     | 'rgb'
     | 'rgbSingle'
     | 'rgbwSingle'
@@ -120,6 +121,7 @@ export enum Types {
     percentage = 'percentage',
     presence = 'presence',
     pump = 'pump',
+    rain = 'rain',
     rgb = 'rgb',
     rgbSingle = 'rgbSingle',
     rgbwSingle = 'rgbwSingle',
