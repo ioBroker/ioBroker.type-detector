@@ -2801,25 +2801,54 @@ describe(`${name} Test Detector`, () => {
         done();
     });
 
+    // daswetter 4.6.4: 5 days (Day_1 ... Day_5) with the roles ....forecast.0 ... ....forecast.4
+    const dasWetterForecast = () => {
+        const slots = {
+            ICON: 'symbol_URL',
+            STATE: 'symbol_description',
+            TEMP_MIN: 'Temperature_Min',
+            TEMP_MAX: 'Temperature_Max',
+            DATE: 'date_full',
+            DOW: 'NameOfDay',
+            PRESSURE: 'Pressure',
+            HUMIDITY: 'Humidity',
+            PRECIPITATION_CHANCE: 'Rain_Probability',
+            PRECIPITATION: 'Rain',
+            WIND_SPEED: 'Wind_Speed',
+            WIND_DIRECTION_STR: 'Wind_Direction',
+            WIND_ICON: 'Wind_symbol_URL',
+            TIME_SUNRISE: 'Sun_in',
+            TIME_SUNSET: 'Sun_out',
+        };
+        const detectionDef = {};
+        for (const day of [0, 1, 2, 3, 4]) {
+            for (const [slot, state] of Object.entries(slots)) {
+                detectionDef[`${slot}${day || ''}`] = `daswetter.0.location_1.ForecastDaily.Day_${day + 1}.${state}`;
+            }
+        }
+        return detectionDef;
+    };
+
     it('Must detect forecast from dasWetter and assign days correctly', done => {
         const controls = detect('./weather_daswetter.json', {
-            id: 'daswetter.0.NextDays.Location_1',
+            id: 'daswetter.0.location_1.ForecastDaily',
         });
 
-        const detectionDef = {
-            ICON: 'daswetter.0.NextDays.Location_1.Day_1.iconURL',
-            TEMP_MIN: 'daswetter.0.NextDays.Location_1.Day_1.Minimale_Temperatur_value',
-            TEMP_MAX: 'daswetter.0.NextDays.Location_1.Day_1.Maximale_Temperatur_value',
-        };
-        const days = [1, 2, 3, 4, 5, 6];
-        for (const day of days) {
-            detectionDef[`ICON${day}`] = `daswetter.0.NextDays.Location_1.Day_${day + 1}.iconURL`;
-            detectionDef[`TEMP_MIN${day}`] = `daswetter.0.NextDays.Location_1.Day_${day + 1}.Minimale_Temperatur_value`;
-            detectionDef[`TEMP_MAX${day}`] = `daswetter.0.NextDays.Location_1.Day_${day + 1}.Maximale_Temperatur_value`;
-            detectionDef[`DOW${day}`] = `daswetter.0.NextDays.Location_1.Day_${day + 1}.Tag_value`;
-        }
+        validate(controls[0], Types.weatherForecast, dasWetterForecast());
 
-        validate(controls[0], Types.weatherForecast, detectionDef, true);
+        done();
+    });
+
+    it('Must detect forecast from dasWetter also from the location channel', done => {
+        const controls = detect('./weather_daswetter.json', {
+            id: 'daswetter.0.location_1',
+        });
+
+        validate(controls[0], Types.weatherForecast, {
+            ...dasWetterForecast(),
+            LOCATION: 'daswetter.0.location_1.Location',
+            FORECAST_CHART: 'daswetter.0.location_1.URL',
+        });
 
         done();
     });
