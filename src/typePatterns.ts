@@ -3288,6 +3288,27 @@ export const patterns: { [key: string]: InternalPatternControl } = {
         ],
         type: Types.presence,
     },
+    // before `window` and `door`: their role regex without `$` would take `sensor.rain` in a window or door enum
+    rain: {
+        states: [
+            {
+                role: /^sensor\.rain$/,
+                indicator: false,
+                type: StateType.Boolean,
+                name: 'ACTUAL',
+                required: true,
+                defaultRole: 'sensor.rain',
+            },
+            // optional
+            SharedPatterns.unreach,
+            SharedPatterns.lowbat,
+            SharedPatterns.maintain,
+            SharedPatterns.error,
+            SharedPatterns.battery,
+            SharedPatterns.rssi,
+        ],
+        type: Types.rain,
+    },
     contact: {
         states: [
             {

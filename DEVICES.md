@@ -76,6 +76,7 @@ In [brackets] is given the class name of a device.
 * [Presence sensor [presence]](#presence-sensor-presence)
 * [Pressure sensor [pressure]](#pressure-sensor-pressure)
 * [Pump [pump]](#pump-pump)
+* [Rain sensor [rain]](#rain-sensor-rain)
 * [RGB(W) Light with different states for every color [rgb]](#rgb-w--light-with-different-states-for-every-color-rgb)
 * [RGB Light Single [rgbSingle]](#rgb-light-single-rgbsingle)
 * [RGBW Light Single [rgbwSingle]](#rgbw-light-single-rgbwsingle)
@@ -937,6 +938,21 @@ Pump that can be switched on and off. Could optionally report its level, tempera
 |   | ERROR          | indicator.error               |      |                |    | X   |       | `/^indicator\.error$/`                             |
 |   | BATTERY        | value.battery                 | %    | number         | -  |     |       | `/^value\.battery$/`                               |
 |   | RSSI           | value.rssi                    | dBm  | number         | -  |     |       | `/^value\.rssi$/`                                  |
+
+
+### Rain sensor [rain]
+
+If rain is detected (true) or not (false).
+
+| R | Name     | Role                          | Unit | Type    | Wr | Ind | Multi | Regex                                             |
+|---|----------|-------------------------------|------|---------|----|-----|-------|---------------------------------------------------|
+| * | ACTUAL   | sensor.rain                   |      | boolean |    |     |       | `/^sensor\.rain$/`                                |
+|   | UNREACH  | indicator.maintenance.unreach |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.unreach$/`          |
+|   | LOWBAT   | indicator.maintenance.lowbat  |      | boolean |    | X   |       | `/^indicator(\.maintenance)?\.(lowbat｜battery)$/` |
+|   | MAINTAIN | indicator.maintenance         |      | boolean |    | X   |       | `/^indicator\.maintenance$/`                      |
+|   | ERROR    | indicator.error               |      |         |    | X   |       | `/^indicator\.error$/`                            |
+|   | BATTERY  | value.battery                 | %    | number  | -  |     |       | `/^value\.battery$/`                              |
+|   | RSSI     | value.rssi                    | dBm  | number  | -  |     |       | `/^value\.rssi$/`                                 |
 
 
 ### RGB(W) Light with different states for every color [rgb]
